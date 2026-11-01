@@ -65,7 +65,7 @@ static inline uint32_t uptime()
  * @param field pointer to the field that will be manipulated
  * @param mask a single flag or bitwise OR-ed flags
  */
-inline void flags_set(uint32_t *field, uint32_t mask)
+static inline void flags_set(uint32_t *field, uint32_t mask)
 {
     *field |= mask;
 }
@@ -76,7 +76,7 @@ inline void flags_set(uint32_t *field, uint32_t mask)
  * @param field pointer to the field that will be manipulated
  * @param mask a single flag or bitwise OR-ed flags
  */
-inline void flags_clear(uint32_t *field, uint32_t mask)
+static inline void flags_clear(uint32_t *field, uint32_t mask)
 {
     *field &= ~mask;
 }
@@ -88,7 +88,7 @@ inline void flags_clear(uint32_t *field, uint32_t mask)
  * @param mask a single flag or bitwise OR-ed
  * @returns true if any of the flags given in mask are set in the bit field
  */
-inline bool flags_check(uint32_t *field, uint32_t mask)
+static inline bool flags_check(uint32_t *field, uint32_t mask)
 {
     return (*field & mask) != 0;
 }

@@ -21,7 +21,7 @@ ZTEST(device_status, test_reset_counters_at_start_of_day)
     solar_terminal.neg_energy_Wh = 10.0;
     bat_terminal.neg_energy_Wh = 3.0;
     bat_terminal.pos_energy_Wh = 4.0;
-    load.pos_energy_Wh = 9.0;
+    load.port->pos_energy_Wh = 9.0;
 
     // 5 hours without sun
     for (int i = 0; i <= 5 * 60 * 60; i++) {
@@ -36,7 +36,7 @@ ZTEST(device_status, test_reset_counters_at_start_of_day)
     zassert_equal(solar_terminal.neg_energy_Wh, 10);
     zassert_equal(bat_terminal.neg_energy_Wh, 3);
     zassert_equal(bat_terminal.pos_energy_Wh, 4);
-    zassert_equal(load.pos_energy_Wh, 9);
+    zassert_equal(load.port->pos_energy_Wh, 9);
 
     // solar didn't come back yet
     zassert_equal(dev_stat.day_counter, 0);
@@ -50,7 +50,7 @@ ZTEST(device_status, test_reset_counters_at_start_of_day)
     zassert_equal(solar_terminal.neg_energy_Wh, 0);
     zassert_equal(bat_terminal.neg_energy_Wh, 0);
     zassert_equal(bat_terminal.pos_energy_Wh, 0);
-    zassert_equal(load.pos_energy_Wh, 0);
+    zassert_equal(load.port->pos_energy_Wh, 0);
 }
 
 ZTEST(device_status, test_dev_stat_new_solar_voltage_max)
@@ -76,7 +76,7 @@ ZTEST(device_status, test_dev_stat_new_dcdc_current_max)
 
 ZTEST(device_status, test_dev_stat_new_load_current_max)
 {
-    load.current = 21;
+    load.port->current = 21;
     device_status_update_min_max_values(&dev_stat);
     zassert_equal(dev_stat.load_current_max, 21);
 }
@@ -91,7 +91,7 @@ ZTEST(device_status, test_dev_stat_solar_power_max)
 
 ZTEST(device_status, test_dev_stat_load_power_max)
 {
-    load.power = 50;
+    load.port->power = 50;
     device_status_update_min_max_values(&dev_stat);
     zassert_equal(dev_stat.load_power_max_day, 50);
     zassert_equal(dev_stat.load_power_max_total, 50);

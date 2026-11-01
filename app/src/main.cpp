@@ -65,13 +65,14 @@ int main(void)
     charger.init_terminal(&bat_conf);
 
 #if BOARD_HAS_LOAD_OUTPUT
-    load.set_voltage_limits(bat_conf.load_disconnect_voltage, bat_conf.load_reconnect_voltage,
-                            bat_conf.absolute_max_voltage);
+    load_set_voltage_limits(&load, bat_conf.load_disconnect_voltage,
+                            bat_conf.load_reconnect_voltage, bat_conf.absolute_max_voltage);
 #endif
 
 #if BOARD_HAS_USB_OUTPUT
-    usb_pwr.set_voltage_limits(bat_conf.load_disconnect_voltage - 0.1f, // keep on longer than load
-                               bat_conf.load_reconnect_voltage, bat_conf.absolute_max_voltage);
+    load_set_voltage_limits(&usb_pwr,
+                            bat_conf.load_disconnect_voltage - 0.1f, // keep on longer than load
+                            bat_conf.load_reconnect_voltage, bat_conf.absolute_max_voltage);
 #endif
 
     // wait until all threads are spawned before activating the watchdog
@@ -93,8 +94,8 @@ int main(void)
 #endif
 
 #if BOARD_HAS_PWM_PORT
-        if (pwm_switch.active() == 1) {
-            power_port_energy_balance(&pwm_switch);
+        if (pwm_switch_active(&pwm_switch) == 1) {
+            power_port_energy_balance(pwm_switch.port);
         }
 #endif
 
@@ -102,7 +103,7 @@ int main(void)
 
 #if BOARD_HAS_LOAD_OUTPUT
         if (load.state == 1) {
-            power_port_energy_balance(&load);
+            power_port_energy_balance(load.port);
         }
 #endif
 
@@ -149,8 +150,8 @@ void control_thread()
         power_port_update_bus_current_margins(&lv_terminal);
 
 #if BOARD_HAS_PWM_PORT
-        pwm_switch.control();
-        charging |= pwm_switch.active();
+        pwm_switch_control(&pwm_switch);
+        charging |= pwm_switch_active(&pwm_switch);
 #endif
 
 #if BOARD_HAS_DCDC
@@ -162,11 +163,11 @@ void control_thread()
         leds_set_charging(charging);
 
 #if BOARD_HAS_LOAD_OUTPUT
-        load.control();
+        load_control(&load);
 #endif
 
 #if BOARD_HAS_USB_OUTPUT
-        usb_pwr.control();
+        load_control(&usb_pwr);
 #endif
 
         k_sleep(K_MSEC(100));

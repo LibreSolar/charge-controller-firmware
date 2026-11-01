@@ -45,19 +45,18 @@ struct dcdc dcdc;
 #endif
 
 #if BOARD_HAS_PWM_PORT
-PwmSwitch pwm_switch(&lv_bus, DEVICE_DT_GET(PWM_SWITCH_NODE));
+struct power_port pwm_port = { .bus = &lv_bus };
+struct pwm_switch pwm_switch;
 #endif
 
 #if BOARD_HAS_LOAD_OUTPUT
-#if LED_EXISTS(load)
-LoadOutput load(&lv_bus, DEVICE_DT_GET(LOAD_SWITCH_NODE), LED_POS(load));
-#else
-LoadOutput load(&lv_bus, DEVICE_DT_GET(LOAD_SWITCH_NODE));
-#endif
+struct power_port load_port = { .bus = &lv_bus };
+struct load_output load;
 #endif
 
 #if BOARD_HAS_USB_OUTPUT
-LoadOutput usb_pwr(&lv_bus, DEVICE_DT_GET(USB_SWITCH_NODE));
+struct power_port usb_port = { .bus = &lv_bus };
+struct load_output usb_pwr;
 #endif
 
 #if CONFIG_HV_TERMINAL_SOLAR
@@ -65,7 +64,7 @@ struct power_port &solar_terminal = hv_terminal;
 #elif CONFIG_LV_TERMINAL_SOLAR
 struct power_port &solar_terminal = lv_terminal;
 #elif CONFIG_PWM_TERMINAL_SOLAR
-struct power_port &solar_terminal = pwm_switch;
+struct power_port &solar_terminal = pwm_port;
 #endif
 
 #if CONFIG_HV_TERMINAL_NANOGRID
@@ -97,6 +96,22 @@ static int setup_objects(void)
 {
 #if BOARD_HAS_DCDC
     dcdc_init(&dcdc, DEVICE_DT_GET(HALF_BRIDGE_NODE), &hv_bus, &lv_bus, DCDC_MODE);
+#endif
+
+#if BOARD_HAS_PWM_PORT
+    pwm_switch_init(&pwm_switch, &pwm_port, DEVICE_DT_GET(PWM_SWITCH_NODE));
+#endif
+
+#if BOARD_HAS_LOAD_OUTPUT
+#if LED_EXISTS(load)
+    load_init(&load, &load_port, DEVICE_DT_GET(LOAD_SWITCH_NODE), LED_POS(load));
+#else
+    load_init(&load, &load_port, DEVICE_DT_GET(LOAD_SWITCH_NODE), -1);
+#endif
+#endif
+
+#if BOARD_HAS_USB_OUTPUT
+    load_init(&usb_pwr, &usb_port, DEVICE_DT_GET(USB_SWITCH_NODE), -1);
 #endif
 
     return 0;

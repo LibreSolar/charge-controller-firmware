@@ -21,7 +21,7 @@ LOG_MODULE_REGISTER(bat_charger, CONFIG_BAT_LOG_LEVEL);
 #include "load.h"
 
 extern struct device_status dev_stat;
-extern LoadOutput load;
+extern struct load_output load;
 
 // DISCHARGE_CURRENT_MAX used to estimate current-compensation of load disconnect voltage
 #if BOARD_HAS_LOAD_OUTPUT

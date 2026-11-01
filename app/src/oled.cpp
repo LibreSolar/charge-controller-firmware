@@ -75,8 +75,8 @@ void oled_update()
 #endif
 
 #if BOARD_HAS_PWM_PORT
-    bool pwm_enabled = pwm_switch.active();
-    float duty_cycle = pwm_switch.get_duty_cycle();
+    bool pwm_enabled = pwm_switch_active(&pwm_switch);
+    float duty_cycle = pwm_switch_get_duty_cycle(&pwm_switch);
 #else
     bool pwm_enabled = half_bridge_is_enabled(dcdc.half_bridge);
     float duty_cycle = half_bridge_get_duty_cycle(dcdc.half_bridge);
@@ -147,12 +147,14 @@ void oled_update()
     cfb_print(display, buf, 42, 26);
 
 #if BOARD_HAS_LOAD_OUTPUT
-    float load_energy_Wh = load.pos_energy_Wh;
+    float load_energy_Wh = load.port->pos_energy_Wh;
 
     // load data
-    snprintf(buf, sizeof(buf), "%5.1fW", (fabsf(load.power) < 0.1F) ? 0.0 : (double)load.power);
+    snprintf(buf, sizeof(buf), "%5.1fW",
+             (fabsf(load.port->power) < 0.1F) ? 0.0 : (double)load.port->power);
     cfb_print(display, buf, 90, 18);
-    snprintf(buf, sizeof(buf), "%5.1fA", (fabsf(load.current) < 0.1F) ? 0.0 : (double)load.current);
+    snprintf(buf, sizeof(buf), "%5.1fA",
+             (fabsf(load.port->current) < 0.1F) ? 0.0 : (double)load.port->current);
     cfb_print(display, buf, 90, 26);
 #else
     float load_energy_Wh = 0.0F;

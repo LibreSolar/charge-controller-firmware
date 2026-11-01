@@ -32,8 +32,8 @@ ZTEST(daq, test_check_bat_terminal_readings)
 
 ZTEST(daq, test_check_load_terminal_readings)
 {
-    assert_float_equal(round(load.bus->voltage * 10) / 10, adcval.battery_voltage);
-    assert_float_equal(round(load.current * 10) / 10, adcval.load_current);
+    assert_float_equal(round(load.port->bus->voltage * 10) / 10, adcval.battery_voltage);
+    assert_float_equal(round(load.port->current * 10) / 10, adcval.load_current);
 }
 
 void check_temperature_readings()
@@ -55,7 +55,7 @@ ZTEST(daq, test_adc_alert_lv_undervoltage_triggering)
     daq_emul_process(DAQ_DEV, DAQ_CH(v_low));
     zassert_equal(device_status_has_error(&dev_stat, ERR_LOAD_VOLTAGE_DIP), false);
     daq_emul_process(DAQ_DEV, DAQ_CH(v_low));
-    load.control();
+    load_control(&load);
     zassert_equal(flags_check(&load.error_flags, ERR_LOAD_VOLTAGE_DIP), true);
     zassert_equal(load.state, LOAD_STATE_OFF);
 
@@ -86,7 +86,7 @@ ZTEST(daq, test_adc_alert_lv_overvoltage_triggering)
     zassert_equal(device_status_has_error(&dev_stat, ERR_BAT_OVERVOLTAGE), false);
     daq_emul_process(DAQ_DEV, DAQ_CH(v_low));
     zassert_equal(device_status_has_error(&dev_stat, ERR_BAT_OVERVOLTAGE), true);
-    // zassert_equal(pwm_switch.active(), false);
+    // zassert_equal(pwm_switch_active(&pwm_switch), false);
     zassert_equal(dcdc.state, DCDC_CONTROL_OFF);
 
     // reset values

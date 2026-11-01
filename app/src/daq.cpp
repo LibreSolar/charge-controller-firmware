@@ -70,7 +70,7 @@ void calibrate_current_sensors()
 static bool pwm_sample_filter(const struct device *dev, int channel)
 {
     // only read input voltage and current when switch is on or permanently off
-    return pwm_switch.signal_high() || pwm_switch.active() == false;
+    return pwm_switch_signal_high(&pwm_switch) || pwm_switch_active(&pwm_switch) == false;
 }
 #endif
 
@@ -134,8 +134,8 @@ void daq_update()
 #endif
 
 #if BOARD_HAS_LOAD_OUTPUT
-    load.current = daq_get_value(daq, DAQ_CH(i_load));
-    float load_current = load.current;
+    load.port->current = daq_get_value(daq, DAQ_CH(i_load));
+    float load_current = load.port->current;
 #else
     float load_current = 0; // value used below, so we still need to define the variable
 #endif
@@ -145,13 +145,15 @@ void daq_update()
 #if BOARD_HAS_PWM_PORT
     // current multiplied with PWM duty cycle for PWM charger to get avg current for correct power
     // calculation
-    pwm_switch.current = -pwm_switch.get_duty_cycle() * daq_get_value(daq, DAQ_CH(i_pwm));
-    pwm_switch.current_filtered = PWM_CURRENT_FILTER_CONST * pwm_switch.current
-                                  + (1.0F - PWM_CURRENT_FILTER_CONST) * pwm_switch.current_filtered;
+    pwm_switch.port->current =
+        -pwm_switch_get_duty_cycle(&pwm_switch) * daq_get_value(daq, DAQ_CH(i_pwm));
+    pwm_switch.port->current_filtered =
+        PWM_CURRENT_FILTER_CONST * pwm_switch.port->current
+        + (1.0F - PWM_CURRENT_FILTER_CONST) * pwm_switch.port->current_filtered;
 
-    lv_terminal_current -= pwm_switch.current;
+    lv_terminal_current -= pwm_switch.port->current;
 
-    pwm_switch.power = pwm_switch.bus->voltage * pwm_switch.current;
+    pwm_switch.port->power = pwm_switch.port->bus->voltage * pwm_switch.port->current;
 #endif
 
 #if BOARD_HAS_DCDC
@@ -173,7 +175,7 @@ void daq_update()
         + (1.0F - LV_TERMINAL_CURRENT_FILTER_CONST) * lv_terminal.current_filtered;
 
 #if BOARD_HAS_LOAD_OUTPUT
-    load.power = load.bus->voltage * load.current;
+    load.port->power = load.port->bus->voltage * load.port->current;
 #endif
 
 #if BOARD_HAS_TEMP_BAT
@@ -222,7 +224,7 @@ static void lv_overvoltage_alert(const struct device *dev, int channel)
     dcdc_stop(&dcdc);
 #endif
 #if BOARD_HAS_PWM_PORT
-    pwm_switch.stop();
+    pwm_switch_stop(&pwm_switch);
 #endif
     // do not use enter_state function, as we don't want to wait entire recharge delay
     charger.state = CHG_STATE_IDLE;
@@ -236,7 +238,7 @@ static void lv_undervoltage_alert(const struct device *dev, int channel)
 {
 #if BOARD_HAS_LOAD_OUTPUT
     // the battery undervoltage must have been caused by a load current peak
-    load.stop(ERR_LOAD_VOLTAGE_DIP);
+    load_stop(&load, ERR_LOAD_VOLTAGE_DIP);
 #endif
 
     LOG_ERR("Low-side undervoltage alert");

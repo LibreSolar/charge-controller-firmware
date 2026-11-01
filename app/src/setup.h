@@ -27,7 +27,8 @@ extern struct dcdc dcdc;
 #endif
 
 #if BOARD_HAS_PWM_PORT
-extern PwmSwitch pwm_switch;
+extern struct power_port pwm_port;
+extern struct pwm_switch pwm_switch;
 #endif
 
 extern struct power_port &bat_terminal;
@@ -40,11 +41,13 @@ extern BatConf bat_conf;
 extern BatConf bat_conf_user;
 
 #if BOARD_HAS_LOAD_OUTPUT
-extern LoadOutput load;
+extern struct power_port load_port;
+extern struct load_output load;
 #endif
 
 #if BOARD_HAS_USB_OUTPUT
-extern LoadOutput usb_pwr;
+extern struct power_port usb_port;
+extern struct load_output usb_pwr;
 #endif
 
 extern uint32_t timestamp;

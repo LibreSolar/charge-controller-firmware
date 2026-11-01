@@ -28,7 +28,7 @@ void energy_calculation_init()
     dev_stat.bat_chg_total_Wh = 0;
     dev_stat.bat_dis_total_Wh = 0;
     hv_terminal.neg_energy_Wh = 0.0;
-    load.pos_energy_Wh = 0.0;
+    load.port->pos_energy_Wh = 0.0;
     lv_terminal.pos_energy_Wh = 0.0;
     lv_terminal.neg_energy_Wh = 0.0;
 
@@ -49,7 +49,7 @@ void energy_calculation_init()
     for (int i = 0; i < 60 * 60 * sun_hours; i++) {
         power_port_energy_balance(&hv_terminal);
         power_port_energy_balance(&lv_terminal);
-        power_port_energy_balance(&load);
+        power_port_energy_balance(load.port);
     }
 
     // disable DC/DC = solar charging
@@ -61,7 +61,7 @@ void energy_calculation_init()
     for (int i = 0; i < 60 * 60 * night_hours; i++) {
         power_port_energy_balance(&hv_terminal);
         power_port_energy_balance(&lv_terminal);
-        power_port_energy_balance(&load);
+        power_port_energy_balance(load.port);
     }
 }
 
@@ -93,7 +93,7 @@ ZTEST(power_port, test_load_output_energy_calculation_valid)
 {
     energy_calculation_init();
     assert_float_equal(
-        round(load.pos_energy_Wh),
+        round(load.port->pos_energy_Wh),
         round((sun_hours + night_hours) * lv_terminal.bus->voltage * adcval.load_current));
 }
 

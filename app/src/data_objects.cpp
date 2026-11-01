@@ -729,7 +729,7 @@ THINGSET_ADD_GROUP(TS_ID_ROOT, ID_LOAD, "Load", THINGSET_NO_CALLBACK);
         "de": "Lastausgangs-Strom"
     }
 }*/
-THINGSET_ADD_ITEM_FLOAT(ID_LOAD, 0x83B, "rCurrent_A", &load.current, 2, THINGSET_ANY_R,
+THINGSET_ADD_ITEM_FLOAT(ID_LOAD, 0x83B, "rCurrent_A", &load_port.current, 2, THINGSET_ANY_R,
                         TS_SUBSET_LIVE);
 
 /*{
@@ -738,7 +738,8 @@ THINGSET_ADD_ITEM_FLOAT(ID_LOAD, 0x83B, "rCurrent_A", &load.current, 2, THINGSET
         "de": "Lastausgangs-Leistung"
     }
 }*/
-THINGSET_ADD_ITEM_FLOAT(ID_LOAD, 0x83C, "rPower_W", &load.power, 2, THINGSET_ANY_R, TS_SUBSET_LIVE);
+THINGSET_ADD_ITEM_FLOAT(ID_LOAD, 0x83C, "rPower_W", &load_port.power, 2, THINGSET_ANY_R,
+                        TS_SUBSET_LIVE);
 
 /*{
     "title": {
@@ -754,7 +755,7 @@ THINGSET_ADD_ITEM_INT32(ID_LOAD, 0x855, "rState", &load.info, THINGSET_ANY_R, TS
         "de": "Energie Last-Ausgang (heute)"
     }
 }*/
-THINGSET_ADD_ITEM_FLOAT(ID_LOAD, 0x86D, "pOutputToday_Wh", &load.pos_energy_Wh, 2,
+THINGSET_ADD_ITEM_FLOAT(ID_LOAD, 0x86D, "pOutputToday_Wh", &load_port.pos_energy_Wh, 2,
                         THINGSET_ANY_R | THINGSET_MFR_W, TS_SUBSET_LIVE);
 
 /*{
@@ -996,8 +997,8 @@ void data_objects_update_conf()
         LOG_INF("New config valid and activated.");
         battery_conf_overwrite(&bat_conf_user, &bat_conf, &charger);
 #if BOARD_HAS_LOAD_OUTPUT
-        load.set_voltage_limits(bat_conf.load_disconnect_voltage, bat_conf.load_reconnect_voltage,
-                                bat_conf.absolute_max_voltage);
+        load_set_voltage_limits(&load, bat_conf.load_disconnect_voltage,
+                                bat_conf.load_reconnect_voltage, bat_conf.absolute_max_voltage);
 #endif
         changed = true;
     }

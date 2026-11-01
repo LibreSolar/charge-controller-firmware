@@ -74,7 +74,7 @@ void device_status_update_energy(struct device_status *ds)
 #endif
             solar_terminal.neg_energy_Wh = 0.0;
 #if BOARD_HAS_LOAD_OUTPUT
-            load.pos_energy_Wh = 0.0;
+            load.port->pos_energy_Wh = 0.0;
 #endif
             bat_terminal.pos_energy_Wh = 0.0;
             bat_terminal.neg_energy_Wh = 0.0;
@@ -99,7 +99,7 @@ void device_status_update_energy(struct device_status *ds)
 
 #if BOARD_HAS_LOAD_OUTPUT
     ds->load_out_total_Wh =
-        load_out_total_Wh_prev + (load.pos_energy_Wh > 0 ? load.pos_energy_Wh : 0);
+        load_out_total_Wh_prev + (load.port->pos_energy_Wh > 0 ? load.port->pos_energy_Wh : 0);
 #endif
 
 #if CONFIG_HV_TERMINAL_NANOGRID
@@ -139,8 +139,8 @@ void device_status_update_min_max_values(struct device_status *ds)
 #endif
 
 #if BOARD_HAS_LOAD_OUTPUT
-    if (load.current > ds->load_current_max) {
-        ds->load_current_max = load.current;
+    if (load.port->current > ds->load_current_max) {
+        ds->load_current_max = load.port->current;
     }
 #endif
 
@@ -154,8 +154,8 @@ void device_status_update_min_max_values(struct device_status *ds)
 #endif
 
 #if BOARD_HAS_LOAD_OUTPUT
-    if (load.power > ds->load_power_max_day) {
-        ds->load_power_max_day = load.power;
+    if (load.port->power > ds->load_power_max_day) {
+        ds->load_power_max_day = load.port->power;
         if (ds->load_power_max_day > ds->load_power_max_total) {
             ds->load_power_max_total = ds->load_power_max_day;
         }

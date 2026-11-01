@@ -97,7 +97,7 @@ enum ErrorFlag
 
     /** Overvoltage caused by PWM switch
      *
-     * Set and cleared in PwmSwitch::control()
+     * Set and cleared in pwm_switch_control()
      */
     ERR_PWM_SWITCH_OVERVOLTAGE = 1U << 16,
 

@@ -9,10 +9,10 @@ target_sources(app PRIVATE
         dcdc.c
         hardware.cpp
         leds.cpp
-        load.cpp
+        load.c
         main.cpp
         power_port.c
-        pwm_switch.cpp
+        pwm_switch.c
         setup.cpp
 )
 
