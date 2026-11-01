@@ -65,7 +65,7 @@ ZTEST(daq, test_adc_alert_lv_undervoltage_triggering)
     prepare_adc_filtered();
     daq_update();
 
-    charger.discharge_control(&bat_conf);
+    charger_discharge_control(&charger, &bat_conf);
     zassert_equal(device_status_has_error(&dev_stat, ERR_BAT_UNDERVOLTAGE), false); // ToDo
 }
 
@@ -96,7 +96,7 @@ ZTEST(daq, test_adc_alert_lv_overvoltage_triggering)
     daq_update();
 
     charger.time_state_changed = time(NULL) - bat_conf.time_limit_recharge - 1;
-    charger.charge_control(&bat_conf);
+    charger_charge_control(&charger, &bat_conf);
     zassert_equal(device_status_has_error(&dev_stat, ERR_BAT_OVERVOLTAGE), false);
 }
 

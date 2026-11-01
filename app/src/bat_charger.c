@@ -11,9 +11,9 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_REGISTER(bat_charger, CONFIG_BAT_LOG_LEVEL);
 
-#include <functional>
 #include <math.h> // for fabs function
 #include <stdio.h>
+#include <string.h>
 
 #include "board.h"
 #include "device_status.h"
@@ -30,7 +30,7 @@ extern struct load_output load;
 #define DISCHARGE_CURRENT_MAX DT_PROP(DT_PATH(pcb), dcdc_current_max)
 #endif
 
-void battery_conf_init(BatConf *bat, int type, int num_cells, float nominal_capacity)
+void battery_conf_init(struct bat_conf *bat, int type, int num_cells, float nominal_capacity)
 {
     bat->nominal_capacity = nominal_capacity;
 
@@ -50,24 +50,22 @@ void battery_conf_init(BatConf *bat, int type, int num_cells, float nominal_capa
         case BAT_TYPE_FLOODED:
         case BAT_TYPE_AGM:
         case BAT_TYPE_GEL:
-            bat->absolute_max_voltage = static_cast<float>(num_cells) * 2.45F;
-            bat->topping_voltage = static_cast<float>(num_cells) * 2.4F;
-            bat->recharge_voltage = static_cast<float>(num_cells) * 2.2F;
+            bat->absolute_max_voltage = (float)(num_cells) * 2.45F;
+            bat->topping_voltage = (float)(num_cells) * 2.4F;
+            bat->recharge_voltage = (float)(num_cells) * 2.2F;
 
             // Cell-level thresholds based on EN 62509:2011 (both thresholds current-compensated)
-            bat->load_disconnect_voltage = static_cast<float>(num_cells) * 1.95F;
-            bat->load_reconnect_voltage = static_cast<float>(num_cells) * 2.10F;
+            bat->load_disconnect_voltage = (float)(num_cells) * 1.95F;
+            bat->load_reconnect_voltage = (float)(num_cells) * 2.10F;
 
             // assumption: Battery selection matching charge controller
-            bat->internal_resistance =
-                static_cast<float>(num_cells) * (1.95F - 1.80F) / DISCHARGE_CURRENT_MAX;
+            bat->internal_resistance = (float)(num_cells) * (1.95F - 1.80F) / DISCHARGE_CURRENT_MAX;
 
-            bat->absolute_min_voltage = static_cast<float>(num_cells) * 1.6F;
+            bat->absolute_min_voltage = (float)(num_cells) * 1.6F;
 
             // Voltages during idle (no charging/discharging current)
-            bat->ocv_full =
-                static_cast<float>(num_cells) * ((type == BAT_TYPE_FLOODED) ? 2.10F : 2.15F);
-            bat->ocv_empty = static_cast<float>(num_cells) * 1.90F;
+            bat->ocv_full = (float)(num_cells) * ((type == BAT_TYPE_FLOODED) ? 2.10F : 2.15F);
+            bat->ocv_empty = (float)(num_cells) * 1.90F;
 
             // https://batteryuniversity.com/learn/article/charging_the_lead_acid_battery
             bat->topping_cutoff_current = bat->nominal_capacity * 0.04F; // 3-5 % of C/1
@@ -75,15 +73,14 @@ void battery_conf_init(BatConf *bat, int type, int num_cells, float nominal_capa
             bat->float_enabled = true;
             bat->float_recharge_time = 30 * 60;
             // Values as suggested in EN 62509:2011
-            bat->float_voltage =
-                static_cast<float>(num_cells) * ((type == BAT_TYPE_FLOODED) ? 2.35F : 2.3F);
+            bat->float_voltage = (float)(num_cells) * ((type == BAT_TYPE_FLOODED) ? 2.35F : 2.3F);
 
             // Enable for flooded batteries only, according to
             // https://discoverbattery.com/battery-101/equalizing-flooded-batteries-only
             bat->equalization_enabled = false;
             // Values as suggested in EN 62509:2011
             bat->equalization_voltage =
-                static_cast<float>(num_cells) * ((type == BAT_TYPE_FLOODED) ? 2.50F : 2.45F);
+                (float)(num_cells) * ((type == BAT_TYPE_FLOODED) ? 2.50F : 2.45F);
             bat->equalization_duration = 60 * 60;
             bat->equalization_current_limit = (1.0F / 7.0F) * bat->nominal_capacity;
             bat->equalization_trigger_days = 60;
@@ -93,20 +90,20 @@ void battery_conf_init(BatConf *bat, int type, int num_cells, float nominal_capa
             break;
 
         case BAT_TYPE_LFP:
-            bat->absolute_max_voltage = static_cast<float>(num_cells) * 3.60F;
-            bat->topping_voltage = static_cast<float>(num_cells) * 3.55F; // CV voltage
-            bat->recharge_voltage = static_cast<float>(num_cells) * 3.35F;
+            bat->absolute_max_voltage = (float)(num_cells) * 3.60F;
+            bat->topping_voltage = (float)(num_cells) * 3.55F; // CV voltage
+            bat->recharge_voltage = (float)(num_cells) * 3.35F;
 
-            bat->load_disconnect_voltage = static_cast<float>(num_cells) * 3.00F;
-            bat->load_reconnect_voltage = static_cast<float>(num_cells) * 3.15F;
+            bat->load_disconnect_voltage = (float)(num_cells) * 3.00F;
+            bat->load_reconnect_voltage = (float)(num_cells) * 3.15F;
 
             // 5% voltage drop at max current
             bat->internal_resistance = bat->load_disconnect_voltage * 0.05F / DISCHARGE_CURRENT_MAX;
-            bat->absolute_min_voltage = static_cast<float>(num_cells) * 2.0F;
+            bat->absolute_min_voltage = (float)(num_cells) * 2.0F;
 
             // will give really nonlinear SOC calculation because of flat OCV of LFP cells...
-            bat->ocv_full = static_cast<float>(num_cells) * 3.4F;
-            bat->ocv_empty = static_cast<float>(num_cells) * 3.0F;
+            bat->ocv_full = (float)(num_cells) * 3.4F;
+            bat->ocv_empty = (float)(num_cells) * 3.0F;
 
             // C/10 cut-off at end of CV phase by default
             bat->topping_cutoff_current = bat->nominal_capacity / 10;
@@ -119,22 +116,20 @@ void battery_conf_init(BatConf *bat, int type, int num_cells, float nominal_capa
 
         case BAT_TYPE_NMC:
         case BAT_TYPE_NMC_HV:
-            bat->topping_voltage =
-                static_cast<float>(num_cells) * ((type == BAT_TYPE_NMC_HV) ? 4.35F : 4.20F);
-            bat->absolute_max_voltage =
-                bat->topping_voltage + static_cast<float>(num_cells) * 0.05F;
-            bat->recharge_voltage = static_cast<float>(num_cells) * 3.9F;
+            bat->topping_voltage = (float)(num_cells) * ((type == BAT_TYPE_NMC_HV) ? 4.35F : 4.20F);
+            bat->absolute_max_voltage = bat->topping_voltage + (float)(num_cells) * 0.05F;
+            bat->recharge_voltage = (float)(num_cells) * 3.9F;
 
-            bat->load_disconnect_voltage = static_cast<float>(num_cells) * 3.3F;
-            bat->load_reconnect_voltage = static_cast<float>(num_cells) * 3.6F;
+            bat->load_disconnect_voltage = (float)(num_cells) * 3.3F;
+            bat->load_reconnect_voltage = (float)(num_cells) * 3.6F;
 
             // 5% voltage drop at max current
             bat->internal_resistance = bat->load_disconnect_voltage * 0.05F / DISCHARGE_CURRENT_MAX;
 
-            bat->absolute_min_voltage = static_cast<float>(num_cells) * 2.5F;
+            bat->absolute_min_voltage = (float)(num_cells) * 2.5F;
 
-            bat->ocv_full = static_cast<float>(num_cells) * 4.0F;
-            bat->ocv_empty = static_cast<float>(num_cells) * 3.0F;
+            bat->ocv_full = (float)(num_cells) * 4.0F;
+            bat->ocv_empty = (float)(num_cells) * 3.0F;
 
             // C/10 cut-off at end of CV phase by default
             bat->topping_cutoff_current = bat->nominal_capacity / 10;
@@ -148,33 +143,28 @@ void battery_conf_init(BatConf *bat, int type, int num_cells, float nominal_capa
         case BAT_TYPE_CUSTOM:
 #ifdef CONFIG_BAT_TYPE_CUSTOM
             bat->absolute_max_voltage =
-                0.001F * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_ABS_MAX_VOLTAGE_MV);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_ABS_MAX_VOLTAGE_MV);
 
             bat->topping_voltage =
-                0.001F * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_TOPPING_VOLTAGE_MV);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_TOPPING_VOLTAGE_MV);
 
             bat->recharge_voltage =
-                0.001F * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_RECHARGE_VOLTAGE_MV);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_RECHARGE_VOLTAGE_MV);
 
             bat->load_disconnect_voltage =
-                0.001F
-                * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_DISCONNECT_VOLTAGE_MV);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_DISCONNECT_VOLTAGE_MV);
             bat->load_reconnect_voltage =
-                0.001F
-                * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_RECONNECT_VOLTAGE_MV);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_RECONNECT_VOLTAGE_MV);
 
             bat->internal_resistance =
-                0.001F
-                * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_INTERNAL_RESISTANCE_MOHM);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_INTERNAL_RESISTANCE_MOHM);
 
             bat->absolute_min_voltage =
-                0.001F * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_ABS_MIN_VOLTAGE_MV);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_ABS_MIN_VOLTAGE_MV);
 
             // Voltages during idle (no charging/discharging current)
-            bat->ocv_full =
-                0.001F * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_OCV_FULL_MV);
-            bat->ocv_empty =
-                0.001F * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_OCV_EMPTY_MV);
+            bat->ocv_full = 0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_OCV_FULL_MV);
+            bat->ocv_empty = 0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_OCV_EMPTY_MV);
 
             // https://batteryuniversity.com/learn/article/charging_the_lead_acid_battery
             bat->topping_cutoff_current = bat->nominal_capacity * 0.04F; // 3-5 % of C/1
@@ -182,20 +172,18 @@ void battery_conf_init(BatConf *bat, int type, int num_cells, float nominal_capa
             bat->float_enabled = IS_ENABLED(CONFIG_CELL_FLOAT);
             bat->float_recharge_time = CONFIG_CELL_FLOAT_RECHARGE_TIME;
             bat->float_voltage =
-                0.001F * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_FLOAT_VOLTAGE_MV);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_FLOAT_VOLTAGE_MV);
 
             bat->equalization_enabled = IS_ENABLED(CONFIG_CELL_EQUALIZATION);
             bat->equalization_voltage =
-                0.001F
-                * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_EQUALIZATION_VOLTAGE_MV);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_EQUALIZATION_VOLTAGE_MV);
             bat->equalization_duration = CONFIG_CELL_EQUALIZATION_DURATION;
             bat->equalization_current_limit = (1.0F / 7.0F) * bat->nominal_capacity;
             bat->equalization_trigger_days = CONFIG_CELL_EQUALIZATION_TRIGGER_DAYS;
             bat->equalization_trigger_deep_cycles = CONFIG_CELL_EQUALIZATION_TRIGGER_DEEP_CYCLES;
 
             bat->temperature_compensation =
-                0.001F
-                * static_cast<float>(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_TEMP_COMPENSATION_MV_K);
+                0.001F * (float)(CONFIG_BAT_NUM_CELLS * CONFIG_CELL_TEMP_COMPENSATION_MV_K);
 
             bat->charge_temp_max = CONFIG_BAT_CHARGE_TEMP_MAX;
             bat->charge_temp_min = CONFIG_BAT_CHARGE_TEMP_MIN;
@@ -209,7 +197,7 @@ void battery_conf_init(BatConf *bat, int type, int num_cells, float nominal_capa
 }
 
 // checks settings in bat_conf for plausibility
-bool battery_conf_check(BatConf *bat_conf)
+bool battery_conf_check(struct bat_conf *bat_conf)
 {
     // things to check:
     // - load_disconnect/reconnect hysteresis makes sense?
@@ -217,82 +205,51 @@ bool battery_conf_check(BatConf *bat_conf)
     // - capacity plausible
     //
 
-    struct condition
+    const struct
     {
-        std::function<bool()> func;
+        bool ok;
         const char *text;
-    };
-
-    const condition conditions[] = {
-        { .func =
-              [bat_conf]() {
-                  return bat_conf->load_reconnect_voltage
-                         > (bat_conf->load_disconnect_voltage + 0.4f);
-              },
+    } conditions[] = {
+        { .ok = bat_conf->load_reconnect_voltage > (bat_conf->load_disconnect_voltage + 0.4f),
           .text = "Load Reconnect Voltage must be higher than Load Disconnect Voltage + 0.4" },
-        { .func =
-              [bat_conf]() {
-                  return bat_conf->recharge_voltage < (bat_conf->topping_voltage - 0.4f);
-              },
+        { .ok = bat_conf->recharge_voltage < (bat_conf->topping_voltage - 0.4f),
           .text = "Recharge Voltage must be lower than Topping Voltage - 0.4" },
-        { .func =
-              [bat_conf]() {
-                  return bat_conf->recharge_voltage > (bat_conf->load_disconnect_voltage + 1);
-              },
+        { .ok = bat_conf->recharge_voltage > (bat_conf->load_disconnect_voltage + 1),
           .text = "Recharge Voltage must be higher than Load Disconnect Voltage + 1.0" },
-        { .func =
-              [bat_conf]() {
-                  return bat_conf->load_disconnect_voltage
-                         > (bat_conf->absolute_min_voltage + 0.4f);
-              },
+        { .ok = bat_conf->load_disconnect_voltage > (bat_conf->absolute_min_voltage + 0.4f),
           .text = "Load Disconnecct Voltage must be higher than Absolute Min Voltage + 0.4" },
-        { .func =
-              [bat_conf]() {
-                  return bat_conf->internal_resistance
-                         < bat_conf->load_disconnect_voltage * 0.1f / DISCHARGE_CURRENT_MAX;
-              },
+        { .ok = bat_conf->internal_resistance
+                < bat_conf->load_disconnect_voltage * 0.1f / DISCHARGE_CURRENT_MAX,
           .text = "Internal Battery Resistance must not cause more than 10% drop at Max Discharge "
                   "Current" },
-        { .func =
-              [bat_conf]() {
-                  return bat_conf->wire_resistance
-                         < bat_conf->topping_voltage * 0.03f / DISCHARGE_CURRENT_MAX;
-              },
+        { .ok =
+              bat_conf->wire_resistance < bat_conf->topping_voltage * 0.03f / DISCHARGE_CURRENT_MAX,
           .text = "Wire Resistances must not cause more than 3% drop at Max Discharge Current" },
-        { .func =
-              [bat_conf]() {
-                  return bat_conf->topping_cutoff_current < (bat_conf->nominal_capacity / 10.0f);
-              },
+        { .ok = bat_conf->topping_cutoff_current < (bat_conf->nominal_capacity / 10.0f),
           .text = "Topping Cutoff Current must be less than 10% of Nominal Capacity (C/10)" },
-        { .func = [bat_conf]() { return bat_conf->topping_cutoff_current > 0.01f; },
+        { .ok = bat_conf->topping_cutoff_current > 0.01f,
           .text = "Topping Cutoff Current must be higher than 0.01A" },
-        { .func =
-              [bat_conf]() {
-                  return bat_conf->float_enabled == false
-                         || bat_conf->float_voltage < bat_conf->topping_voltage;
-              },
+        { .ok = bat_conf->float_enabled == false
+                || bat_conf->float_voltage < bat_conf->topping_voltage,
           .text = "Floating Charge Voltage must be lower than Topping Voltage" },
-        { .func =
-              [bat_conf]() {
-                  return bat_conf->float_enabled == false
-                         || bat_conf->float_voltage > bat_conf->load_disconnect_voltage;
-              },
+        { .ok = bat_conf->float_enabled == false
+                || bat_conf->float_voltage > bat_conf->load_disconnect_voltage,
           .text = "Floating Charge Voltage must be higher than Topping Voltage" },
     };
 
     bool result = true;
-    for (auto cond : conditions) {
-        bool cond_res = cond.func();
-        if (cond_res == false) {
-            LOG_ERR("battery_conf_check: failed condition '%s'", cond.text);
+    for (size_t i = 0; i < ARRAY_SIZE(conditions); i++) {
+        if (!conditions[i].ok) {
+            LOG_ERR("battery_conf_check: failed condition '%s'", conditions[i].text);
         }
-        result = result && cond_res;
+        result = result && conditions[i].ok;
     }
 
     return result;
 }
 
-void battery_conf_overwrite(BatConf *source, BatConf *destination, Charger *charger)
+void battery_conf_overwrite(struct bat_conf *source, struct bat_conf *destination,
+                            struct charger *charger)
 {
     // TODO: stop DC/DC
 
@@ -331,7 +288,7 @@ void battery_conf_overwrite(BatConf *source, BatConf *destination, Charger *char
     // - restart DC/DC
 }
 
-bool battery_conf_changed(BatConf *a, BatConf *b)
+bool battery_conf_changed(struct bat_conf *a, struct bat_conf *b)
 {
     return (a->topping_voltage != b->topping_voltage || a->recharge_voltage != b->recharge_voltage
             || a->load_reconnect_voltage != b->load_reconnect_voltage
@@ -351,12 +308,27 @@ bool battery_conf_changed(BatConf *a, BatConf *b)
             || a->wire_resistance != b->wire_resistance);
 }
 
-void Charger::detect_num_batteries(BatConf *bat) const
+void charger_init(struct charger *charger, struct power_port *port)
 {
-    if (port->bus->voltage > bat->absolute_min_voltage * 2
-        && port->bus->voltage < bat->absolute_max_voltage * 2)
+    memset(charger, 0, sizeof(*charger));
+
+    charger->port = port;
+    charger->state = CHG_STATE_IDLE;
+    charger->bat_temperature = 25;
+    charger->soc = 100;
+    charger->soh = 100;
+    charger->time_state_changed = CHARGER_TIME_NEVER;
+    charger->time_target_voltage_reached = CHARGER_TIME_NEVER;
+    charger->time_last_equalization = CHARGER_TIME_NEVER;
+    charger->time_last_ctrl_msg = CHARGER_TIME_NEVER;
+}
+
+void charger_detect_num_batteries(struct charger *charger, struct bat_conf *bat)
+{
+    if (charger->port->bus->voltage > bat->absolute_min_voltage * 2
+        && charger->port->bus->voltage < bat->absolute_max_voltage * 2)
     {
-        port->bus->series_multiplier = 2;
+        charger->port->bus->series_multiplier = 2;
         printf("Detected two batteries (total %.2f V max)\n", (double)bat->topping_voltage * 2);
     }
     else {
@@ -364,12 +336,12 @@ void Charger::detect_num_batteries(BatConf *bat) const
     }
 }
 
-void Charger::update_soc(BatConf *bat_conf)
+void charger_update_soc(struct charger *charger, struct bat_conf *bat_conf)
 {
     static int soc_filtered = 0; // SOC / 100 for better filtering
 
-    if (fabs(port->current) < 0.2f) {
-        int soc_new = (int)((port->bus->voltage - bat_conf->ocv_empty)
+    if (fabsf(charger->port->current) < 0.2f) {
+        int soc_new = (int)((charger->port->bus->voltage - bat_conf->ocv_empty)
                             / (bat_conf->ocv_full - bat_conf->ocv_empty) * 10000.0f);
 
         if (soc_new > 500 && soc_filtered == 0) {
@@ -387,82 +359,84 @@ void Charger::update_soc(BatConf *bat_conf)
         else if (soc_filtered < 0) {
             soc_filtered = 0;
         }
-        soc = soc_filtered / 100;
+        charger->soc = soc_filtered / 100;
     }
 
-    discharged_Ah += -port->current / 3600.0F; // charged current is positive: change sign
+    charger->discharged_Ah +=
+        -charger->port->current / 3600.0F; // charged current is positive: change sign
 }
 
-void Charger::enter_state(int next_state)
+static void enter_state(struct charger *charger, int next_state)
 {
     LOG_DBG("Enter State: %d", next_state);
-    time_state_changed = uptime();
-    state = next_state;
+    charger->time_state_changed = uptime();
+    charger->state = next_state;
 }
 
-void Charger::discharge_control(BatConf *bat_conf)
+void charger_discharge_control(struct charger *charger, struct bat_conf *bat_conf)
 {
 #if BOARD_HAS_LOAD_OUTPUT || BOARD_HAS_USB_OUTPUT
 
-    if (!empty) {
+    if (!charger->empty) {
         // as we don't have a proper SOC estimation, we determine an empty battery by the main
         // load output being switched off
         if (flags_check(&load.error_flags, ERR_LOAD_SHEDDING)) {
-            empty = true;
-            num_deep_discharges++;
+            charger->empty = true;
+            charger->num_deep_discharges++;
 
-            if (usable_capacity == 0.0F) {
+            if (charger->usable_capacity == 0.0F) {
                 // reset to measured value if discharged the first time
-                usable_capacity = discharged_Ah;
+                charger->usable_capacity = charger->discharged_Ah;
             }
             else {
                 // slowly adapt new measurements with low-pass filter
-                usable_capacity = 0.8F * usable_capacity + 0.2F * discharged_Ah;
+                charger->usable_capacity =
+                    0.8F * charger->usable_capacity + 0.2F * charger->discharged_Ah;
             }
 
             // simple SOH estimation
-            soh = usable_capacity / bat_conf->nominal_capacity;
+            charger->soh = charger->usable_capacity / bat_conf->nominal_capacity;
         }
     }
     else {
         if (!flags_check(&load.error_flags, ERR_LOAD_SHEDDING)) {
-            empty = false;
+            charger->empty = false;
         }
     }
 
     // negative current limit = allowed battery discharge current
-    if (port->neg_current_limit < 0) {
+    if (charger->port->neg_current_limit < 0) {
 
         // This limit should normally never be reached, as the load output settings should be
         // higher. The flag can be used to trigger actions of last resort, e.g. deep-sleep
         // of the charge controller itself.
-        if (port->bus->voltage
-            < dc_bus_src_control_voltage(port->bus, bat_conf->absolute_min_voltage))
+        if (charger->port->bus->voltage
+            < dc_bus_src_control_voltage(charger->port->bus, bat_conf->absolute_min_voltage))
         {
-            port->neg_current_limit = 0;
+            charger->port->neg_current_limit = 0;
             device_status_set_error(&dev_stat, ERR_BAT_UNDERVOLTAGE);
         }
 
-        if (bat_temperature > bat_conf->discharge_temp_max) {
-            port->neg_current_limit = 0;
+        if (charger->bat_temperature > bat_conf->discharge_temp_max) {
+            charger->port->neg_current_limit = 0;
             device_status_set_error(&dev_stat, ERR_BAT_DIS_OVERTEMP);
         }
-        else if (bat_temperature < bat_conf->discharge_temp_min) {
-            port->neg_current_limit = 0;
+        else if (charger->bat_temperature < bat_conf->discharge_temp_min) {
+            charger->port->neg_current_limit = 0;
             device_status_set_error(&dev_stat, ERR_BAT_DIS_UNDERTEMP);
         }
     }
     else {
         // discharging currently not allowed. should we allow it?
 
-        if (port->bus->voltage
-            >= dc_bus_src_control_voltage(port->bus, bat_conf->absolute_min_voltage + 0.1F))
+        if (charger->port->bus->voltage >= dc_bus_src_control_voltage(
+                charger->port->bus, bat_conf->absolute_min_voltage + 0.1F))
         {
             device_status_clear_error(&dev_stat, ERR_BAT_UNDERVOLTAGE);
         }
 
-        if (bat_temperature < bat_conf->discharge_temp_max - 1
-            && bat_temperature > bat_conf->discharge_temp_min + 1)
+        if (charger->bat_temperature < bat_conf->discharge_temp_max - 1
+            && charger->bat_temperature > bat_conf->discharge_temp_min + 1)
         {
             device_status_clear_error(&dev_stat, ERR_BAT_DIS_OVERTEMP | ERR_BAT_DIS_UNDERTEMP);
         }
@@ -472,204 +446,206 @@ void Charger::discharge_control(BatConf *bat_conf)
         {
             // discharge current is stored as absolute value in bat_conf, but defined
             // as negative current for power port
-            port->neg_current_limit = -bat_conf->discharge_current_max;
+            charger->port->neg_current_limit = -bat_conf->discharge_current_max;
         }
     }
 #endif
 }
 
-void Charger::charge_control(BatConf *bat_conf)
+void charger_charge_control(struct charger *charger, struct bat_conf *bat_conf)
 {
     // check battery temperature for charging direction
-    if (bat_temperature > bat_conf->charge_temp_max) {
-        port->pos_current_limit = 0;
+    if (charger->bat_temperature > bat_conf->charge_temp_max) {
+        charger->port->pos_current_limit = 0;
         device_status_set_error(&dev_stat, ERR_BAT_CHG_OVERTEMP);
-        enter_state(CHG_STATE_IDLE);
+        enter_state(charger, CHG_STATE_IDLE);
     }
-    else if (bat_temperature < bat_conf->charge_temp_min) {
-        port->pos_current_limit = 0;
+    else if (charger->bat_temperature < bat_conf->charge_temp_min) {
+        charger->port->pos_current_limit = 0;
         device_status_set_error(&dev_stat, ERR_BAT_CHG_UNDERTEMP);
-        enter_state(CHG_STATE_IDLE);
+        enter_state(charger, CHG_STATE_IDLE);
     }
 
     if (device_status_has_error(&dev_stat, ERR_BAT_OVERVOLTAGE)
-        && port->bus->voltage
-               < (bat_conf->absolute_max_voltage - 0.5F) * port->bus->series_multiplier)
+        && charger->port->bus->voltage
+               < (bat_conf->absolute_max_voltage - 0.5F) * charger->port->bus->series_multiplier)
     {
         device_status_clear_error(&dev_stat, ERR_BAT_OVERVOLTAGE);
     }
 
-    if (state != CHG_STATE_FOLLOWER && (uptime() - time_last_ctrl_msg) <= 1) {
-        enter_state(CHG_STATE_FOLLOWER);
+    if (charger->state != CHG_STATE_FOLLOWER && (uptime() - charger->time_last_ctrl_msg) <= 1) {
+        enter_state(charger, CHG_STATE_FOLLOWER);
     }
 
     // state machine
-    switch (state) {
+    switch (charger->state) {
         case CHG_STATE_IDLE: {
-            if ((time_state_changed == CHARGER_TIME_NEVER
-                 || ((uptime() - time_state_changed) > bat_conf->time_limit_recharge
-                     && port->bus->voltage
-                            < dc_bus_sink_control_voltage(port->bus, bat_conf->recharge_voltage)))
-                && port->bus->voltage
-                       > dc_bus_sink_control_voltage(port->bus, bat_conf->absolute_min_voltage)
-                && bat_temperature < bat_conf->charge_temp_max - 1
-                && bat_temperature > bat_conf->charge_temp_min + 1)
+            if ((charger->time_state_changed == CHARGER_TIME_NEVER
+                 || ((uptime() - charger->time_state_changed) > bat_conf->time_limit_recharge
+                     && charger->port->bus->voltage < dc_bus_sink_control_voltage(
+                            charger->port->bus, bat_conf->recharge_voltage)))
+                && charger->port->bus->voltage > dc_bus_sink_control_voltage(
+                       charger->port->bus, bat_conf->absolute_min_voltage)
+                && charger->bat_temperature < bat_conf->charge_temp_max - 1
+                && charger->bat_temperature > bat_conf->charge_temp_min + 1)
             {
-                port->bus->sink_voltage_intercept =
+                charger->port->bus->sink_voltage_intercept =
                     bat_conf->topping_voltage
-                    + bat_conf->temperature_compensation * (bat_temperature - 25);
-                port->pos_current_limit = bat_conf->charge_current_max;
-                target_current_control = port->pos_current_limit;
-                full = false;
+                    + bat_conf->temperature_compensation * (charger->bat_temperature - 25);
+                charger->port->pos_current_limit = bat_conf->charge_current_max;
+                charger->target_current_control = charger->port->pos_current_limit;
+                charger->full = false;
                 device_status_clear_error(&dev_stat, ERR_BAT_CHG_OVERTEMP);
                 device_status_clear_error(&dev_stat, ERR_BAT_CHG_UNDERTEMP);
                 device_status_clear_error(&dev_stat, ERR_BAT_OVERVOLTAGE);
-                enter_state(CHG_STATE_BULK);
+                enter_state(charger, CHG_STATE_BULK);
             }
             break;
         }
         case CHG_STATE_BULK: {
             // continuously adjust voltage setting for temperature compensation
-            port->bus->sink_voltage_intercept =
+            charger->port->bus->sink_voltage_intercept =
                 bat_conf->topping_voltage
-                + bat_conf->temperature_compensation * (bat_temperature - 25);
+                + bat_conf->temperature_compensation * (charger->bat_temperature - 25);
 
-            if (port->bus->voltage > dc_bus_sink_control_voltage(port->bus, 0)) {
-                target_voltage_timer = 0;
-                enter_state(CHG_STATE_TOPPING);
+            if (charger->port->bus->voltage > dc_bus_sink_control_voltage(charger->port->bus, 0)) {
+                charger->target_voltage_timer = 0;
+                enter_state(charger, CHG_STATE_TOPPING);
             }
             break;
         }
         case CHG_STATE_TOPPING: {
             // continuously adjust voltage setting for temperature compensation
-            port->bus->sink_voltage_intercept =
+            charger->port->bus->sink_voltage_intercept =
                 bat_conf->topping_voltage
-                + bat_conf->temperature_compensation * (bat_temperature - 25);
+                + bat_conf->temperature_compensation * (charger->bat_temperature - 25);
 
             // power sharing: multiple devices in parallel supply the same current
-            target_current_control = port->current_filtered;
+            charger->target_current_control = charger->port->current_filtered;
 
-            if (port->bus->voltage_filtered >= dc_bus_sink_control_voltage(port->bus, 0) - 0.05F) {
+            if (charger->port->bus->voltage_filtered
+                >= dc_bus_sink_control_voltage(charger->port->bus, 0) - 0.05F)
+            {
                 // battery is full if topping target voltage is still reached (i.e. sufficient
                 // solar power available) and time limit or cut-off current reached
-                if (port->current_filtered < bat_conf->topping_cutoff_current
-                    || target_voltage_timer > bat_conf->topping_duration)
+                if (charger->port->current_filtered < bat_conf->topping_cutoff_current
+                    || charger->target_voltage_timer > bat_conf->topping_duration)
                 {
-                    full = true;
+                    charger->full = true;
                 }
-                target_voltage_timer++;
+                charger->target_voltage_timer++;
             }
-            else if (uptime() - time_state_changed > 8 * 60 * 60) {
+            else if (uptime() - charger->time_state_changed > 8 * 60 * 60) {
                 // in topping phase already for 8 hours (i.e. not enough solar power available)
                 // --> go back to bulk charging for the next day
-                enter_state(CHG_STATE_BULK);
+                enter_state(charger, CHG_STATE_BULK);
             }
 
-            if (full) {
-                num_full_charges++;
-                discharged_Ah = 0; // reset coulomb counter
+            if (charger->full) {
+                charger->num_full_charges++;
+                charger->discharged_Ah = 0; // reset coulomb counter
 
                 if (bat_conf->equalization_enabled
-                    && ((uptime() - time_last_equalization) / (24 * 60 * 60)
+                    && ((uptime() - charger->time_last_equalization) / (24 * 60 * 60)
                             >= bat_conf->equalization_trigger_days
-                        || num_deep_discharges - deep_dis_last_equalization
+                        || charger->num_deep_discharges - charger->deep_dis_last_equalization
                                >= bat_conf->equalization_trigger_deep_cycles))
                 {
-                    port->bus->sink_voltage_intercept = bat_conf->equalization_voltage;
-                    port->pos_current_limit = bat_conf->equalization_current_limit;
-                    enter_state(CHG_STATE_EQUALIZATION);
+                    charger->port->bus->sink_voltage_intercept = bat_conf->equalization_voltage;
+                    charger->port->pos_current_limit = bat_conf->equalization_current_limit;
+                    enter_state(charger, CHG_STATE_EQUALIZATION);
                 }
                 else if (bat_conf->float_enabled) {
-                    port->bus->sink_voltage_intercept =
+                    charger->port->bus->sink_voltage_intercept =
                         bat_conf->float_voltage
-                        + bat_conf->temperature_compensation * (bat_temperature - 25);
-                    enter_state(CHG_STATE_FLOAT);
+                        + bat_conf->temperature_compensation * (charger->bat_temperature - 25);
+                    enter_state(charger, CHG_STATE_FLOAT);
                 }
                 else {
-                    port->pos_current_limit = 0;
-                    enter_state(CHG_STATE_IDLE);
+                    charger->port->pos_current_limit = 0;
+                    enter_state(charger, CHG_STATE_IDLE);
                 }
             }
             break;
         }
         case CHG_STATE_FLOAT: {
             // continuously adjust voltage setting for temperature compensation
-            port->bus->sink_voltage_intercept =
+            charger->port->bus->sink_voltage_intercept =
                 bat_conf->float_voltage
-                + bat_conf->temperature_compensation * (bat_temperature - 25);
+                + bat_conf->temperature_compensation * (charger->bat_temperature - 25);
 
-            target_current_control = port->current_filtered;
+            charger->target_current_control = charger->port->current_filtered;
 
-            if (port->bus->voltage >= dc_bus_sink_control_voltage(port->bus, 0)) {
-                time_target_voltage_reached = uptime();
+            if (charger->port->bus->voltage >= dc_bus_sink_control_voltage(charger->port->bus, 0)) {
+                charger->time_target_voltage_reached = uptime();
             }
 
-            if ((uptime() - time_target_voltage_reached > bat_conf->float_recharge_time)
-                && port->bus->voltage_filtered
-                       < dc_bus_sink_control_voltage(port->bus, bat_conf->recharge_voltage))
+            if ((uptime() - charger->time_target_voltage_reached > bat_conf->float_recharge_time)
+                && charger->port->bus->voltage_filtered < dc_bus_sink_control_voltage(
+                       charger->port->bus, bat_conf->recharge_voltage))
             {
                 // the battery was discharged: float voltage could not be reached anymore
-                port->pos_current_limit = bat_conf->charge_current_max;
-                full = false;
+                charger->port->pos_current_limit = bat_conf->charge_current_max;
+                charger->full = false;
                 // assumption: float does not harm the battery --> never go back to idle
                 // (for Li-ion battery: disable float!)
-                enter_state(CHG_STATE_BULK);
+                enter_state(charger, CHG_STATE_BULK);
             }
             break;
         }
         case CHG_STATE_EQUALIZATION: {
             // continuously adjust voltage setting for temperature compensation
-            port->bus->sink_voltage_intercept =
+            charger->port->bus->sink_voltage_intercept =
                 bat_conf->equalization_voltage
-                + bat_conf->temperature_compensation * (bat_temperature - 25);
+                + bat_conf->temperature_compensation * (charger->bat_temperature - 25);
 
-            target_current_control = port->current_filtered;
+            charger->target_current_control = charger->port->current_filtered;
 
             // current or time limit for equalization reached
-            if (uptime() - time_state_changed > bat_conf->equalization_duration) {
+            if (uptime() - charger->time_state_changed > bat_conf->equalization_duration) {
                 // reset triggers
-                time_last_equalization = uptime();
-                deep_dis_last_equalization = num_deep_discharges;
+                charger->time_last_equalization = uptime();
+                charger->deep_dis_last_equalization = charger->num_deep_discharges;
 
-                discharged_Ah = 0; // reset coulomb counter again
+                charger->discharged_Ah = 0; // reset coulomb counter again
 
                 if (bat_conf->float_enabled) {
-                    port->bus->sink_voltage_intercept =
+                    charger->port->bus->sink_voltage_intercept =
                         bat_conf->float_voltage
-                        + bat_conf->temperature_compensation * (bat_temperature - 25);
-                    enter_state(CHG_STATE_FLOAT);
+                        + bat_conf->temperature_compensation * (charger->bat_temperature - 25);
+                    enter_state(charger, CHG_STATE_FLOAT);
                 }
                 else {
-                    port->pos_current_limit = 0;
-                    enter_state(CHG_STATE_IDLE);
+                    charger->port->pos_current_limit = 0;
+                    enter_state(charger, CHG_STATE_IDLE);
                 }
             }
             break;
         }
         case CHG_STATE_FOLLOWER: {
-            if ((uptime() - time_last_ctrl_msg) > 1) {
+            if ((uptime() - charger->time_last_ctrl_msg) > 1) {
                 // go back to normal state machine
-                port->pos_current_limit = bat_conf->charge_current_max;
-                enter_state(CHG_STATE_BULK);
+                charger->port->pos_current_limit = bat_conf->charge_current_max;
+                enter_state(charger, CHG_STATE_BULK);
             }
             else {
                 // set current target as received from external device
-                port->pos_current_limit = target_current_control;
+                charger->port->pos_current_limit = charger->target_current_control;
                 // set safety limit for voltage
-                port->bus->sink_voltage_intercept = bat_conf->absolute_max_voltage;
+                charger->port->bus->sink_voltage_intercept = bat_conf->absolute_max_voltage;
             }
             break;
         }
     }
 }
 
-void Charger::init_terminal(BatConf *bat) const
+void charger_init_terminal(struct charger *charger, struct bat_conf *bat)
 {
-    port->bus->sink_voltage_intercept = bat->topping_voltage;
-    port->bus->src_voltage_intercept = bat->load_disconnect_voltage;
+    charger->port->bus->sink_voltage_intercept = bat->topping_voltage;
+    charger->port->bus->src_voltage_intercept = bat->load_disconnect_voltage;
 
-    port->neg_current_limit = -bat->discharge_current_max;
-    port->pos_current_limit = bat->charge_current_max;
+    charger->port->neg_current_limit = -bat->discharge_current_max;
+    charger->port->pos_current_limit = bat->charge_current_max;
 
     /*
      * Negative sign for compensation of actual resistance
@@ -677,14 +653,14 @@ void Charger::init_terminal(BatConf *bat) const
      * droop_res is multiplied with number of series connected batteries to calculate control
      * voltage, so we need to divide by number of batteries here for correction
      */
-    port->bus->sink_droop_res =
-        -bat->wire_resistance / static_cast<float>(port->bus->series_multiplier);
+    charger->port->bus->sink_droop_res =
+        -bat->wire_resistance / (float)(charger->port->bus->series_multiplier);
 
     /*
      * In discharging direction also include battery internal resistance for current-compensation
      * of voltage setpoints
      */
-    port->bus->src_droop_res =
-        -bat->wire_resistance / static_cast<float>(port->bus->series_multiplier)
+    charger->port->bus->src_droop_res =
+        -bat->wire_resistance / (float)(charger->port->bus->series_multiplier)
         - bat->internal_resistance;
 }

@@ -29,14 +29,14 @@ enum ErrorFlag
 {
     /** Battery voltage too low
      *
-     * Set and cleared in Charger::discharge_control() if the battery voltage dropped to lower than
+     * Set and cleared in charger_discharge_control() if the battery voltage dropped to lower than
      * absolute minimum. Load outputs should have switched off earlier.
      */
     ERR_BAT_UNDERVOLTAGE = 1U << 0,
 
     /** Battery voltage too high
      *
-     * Set directly in ISR after ADC conversion finished, cleared in Charger::charge_control() when
+     * Set directly in ISR after ADC conversion finished, cleared in charger_charge_control() when
      * voltage reached lower level again.
      */
     ERR_BAT_OVERVOLTAGE = 1U << 1,
@@ -55,25 +55,25 @@ enum ErrorFlag
 
     /** Temperature below discharge minimum limit
      *
-     * Set and cleared in Charger::discharge_control (with 2°C hysteresis)
+     * Set and cleared in charger_discharge_control() (with 2°C hysteresis)
      */
     ERR_BAT_DIS_UNDERTEMP = 1U << 4,
 
     /** Temperature above discharge maximum limit
      *
-     * Set and cleared in Charger::discharge_control (with 2°C hysteresis)
+     * Set and cleared in charger_discharge_control() (with 2°C hysteresis)
      */
     ERR_BAT_DIS_OVERTEMP = 1U << 5,
 
     /** Temperature below charge minimum limit
      *
-     * Set and cleared in Charger::charge_control (with 2°C hysteresis)
+     * Set and cleared in charger_charge_control() (with 2°C hysteresis)
      */
     ERR_BAT_CHG_UNDERTEMP = 1U << 6,
 
     /** Temperature above charge maximum limit
      *
-     * Set and cleared in Charger::charge_control (with 2°C hysteresis)
+     * Set and cleared in charger_charge_control() (with 2°C hysteresis)
      */
     ERR_BAT_CHG_OVERTEMP = 1U << 7,
 

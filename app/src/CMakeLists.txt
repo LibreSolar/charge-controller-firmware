@@ -3,7 +3,7 @@
 zephyr_include_directories(.)
 
 target_sources(app PRIVATE
-        bat_charger.cpp
+        bat_charger.c
         daq.cpp
         device_status.cpp
         dcdc.c

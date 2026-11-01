@@ -36,9 +36,9 @@ extern struct power_port &solar_terminal;
 extern struct power_port &grid_terminal;
 
 extern struct device_status dev_stat;
-extern Charger charger;
-extern BatConf bat_conf;
-extern BatConf bat_conf_user;
+extern struct charger charger;
+extern struct bat_conf bat_conf;
+extern struct bat_conf bat_conf_user;
 
 #if BOARD_HAS_LOAD_OUTPUT
 extern struct power_port load_port;

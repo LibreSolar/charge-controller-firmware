@@ -40,7 +40,8 @@ int main(void)
     setup();
 
     battery_conf_init(&bat_conf, CONFIG_BAT_TYPE, CONFIG_BAT_NUM_CELLS, CONFIG_BAT_CAPACITY_AH);
-    battery_conf_overwrite(&bat_conf, &bat_conf_user); // initialize conf_user with same values
+    battery_conf_overwrite(&bat_conf, &bat_conf_user,
+                           NULL); // initialize conf_user with same values
 
 #if CONFIG_HV_TERMINAL_SOLAR || CONFIG_LV_TERMINAL_SOLAR || CONFIG_PWM_TERMINAL_SOLAR
     power_port_init_solar(&solar_terminal);
@@ -61,8 +62,8 @@ int main(void)
     daq_set_hv_limit(DT_PROP(DT_PATH(pcb), hs_voltage_max));
 #endif
 
-    charger.detect_num_batteries(&bat_conf); // check if we have 24V instead of 12V system
-    charger.init_terminal(&bat_conf);
+    charger_detect_num_batteries(&charger, &bat_conf); // check if we have 24V instead of 12V system
+    charger_init_terminal(&charger, &bat_conf);
 
 #if BOARD_HAS_LOAD_OUTPUT
     load_set_voltage_limits(&load, bat_conf.load_disconnect_voltage,
@@ -83,8 +84,8 @@ int main(void)
     while (true) {
         // loop runs exactly once per second and includes slow control tasks and energy calculation
 
-        charger.discharge_control(&bat_conf);
-        charger.charge_control(&bat_conf);
+        charger_discharge_control(&charger, &bat_conf);
+        charger_charge_control(&charger, &bat_conf);
 
 // energy + soc calculation must be called exactly once per second
 #if BOARD_HAS_DCDC
@@ -109,7 +110,7 @@ int main(void)
 
         device_status_update_energy(&dev_stat);
         device_status_update_min_max_values(&dev_stat);
-        charger.update_soc(&bat_conf);
+        charger_update_soc(&charger, &bat_conf);
 
 #if CONFIG_HS_MOSFET_FAIL_SAFE_PROTECTION && BOARD_HAS_DCDC
         if (device_status_has_error(&dev_stat, ERR_DCDC_HS_MOSFET_SHORT)) {

@@ -1004,7 +1004,7 @@ void data_objects_update_conf()
     }
     else {
         LOG_ERR("Requested config change not valid and rejected.");
-        battery_conf_overwrite(&bat_conf, &bat_conf_user);
+        battery_conf_overwrite(&bat_conf, &bat_conf_user, NULL);
         changed = false;
     }
 
@@ -1022,7 +1022,7 @@ void data_objects_init()
         battery_conf_overwrite(&bat_conf_user, &bat_conf, &charger);
     }
     else {
-        battery_conf_overwrite(&bat_conf, &bat_conf_user);
+        battery_conf_overwrite(&bat_conf, &bat_conf_user, NULL);
     }
 
     thingset_set_update_callback(&ts, TS_SUBSET_NVM, data_objects_update_conf);

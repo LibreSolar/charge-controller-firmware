@@ -77,10 +77,10 @@ struct power_port &bat_terminal = lv_terminal;
 struct power_port &bat_terminal = hv_terminal;
 #endif
 
-Charger charger(&bat_terminal);
+struct charger charger;
 
-BatConf bat_conf;      // actual (used) battery configuration
-BatConf bat_conf_user; // temporary storage where the user can write to
+struct bat_conf bat_conf;      // actual (used) battery configuration
+struct bat_conf bat_conf_user; // temporary storage where the user can write to
 
 struct device_status dev_stat;
 
@@ -113,6 +113,8 @@ static int setup_objects(void)
 #if BOARD_HAS_USB_OUTPUT
     load_init(&usb_pwr, &usb_port, DEVICE_DT_GET(USB_SWITCH_NODE), -1);
 #endif
+
+    charger_init(&charger, &bat_terminal);
 
     return 0;
 }

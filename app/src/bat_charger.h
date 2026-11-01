@@ -19,6 +19,10 @@
 
 #include "power_port.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define CHARGER_TIME_NEVER INT32_MIN
 
 /**
@@ -43,7 +47,7 @@ enum BatType
  *
  * Data will be initialized in battery_init depending on configured cell type in config.h.
  */
-typedef struct
+struct bat_conf
 {
     /**
      * Nominal battery capacity or sum of parallel cells capacity (Ah)
@@ -267,8 +271,7 @@ typedef struct
      * Suggested value: -3 mV/K/cell
      */
     float temperature_compensation;
-
-} BatConf;
+};
 
 /**
  * Possible charger states
@@ -338,22 +341,22 @@ enum ChargerState
 /**
  * Charger configuration and battery state
  */
-class Charger
+struct charger
 {
-public:
-    Charger(struct power_port *pwr_port) : port(pwr_port) {};
-
+    /**
+     * Power port of the battery
+     */
     struct power_port *port;
 
     /**
      * Current charger state (see enum ChargerState)
      */
-    uint32_t state = CHG_STATE_IDLE;
+    uint32_t state;
 
     /**
      * Battery temperature (°C) from ext. temperature sensor (if existing)
      */
-    float bat_temperature = 25;
+    float bat_temperature;
 
     /**
      * Flag to indicate if external temperature sensor was detected
@@ -383,22 +386,22 @@ public:
     /**
      * State of Charge (%)
      */
-    uint16_t soc = 100;
+    uint16_t soc;
 
     /**
      * State of Health (%)
      */
-    uint16_t soh = 100;
+    uint16_t soh;
 
     /**
      * Timestamp of last state change
      */
-    time_t time_state_changed = CHARGER_TIME_NEVER;
+    time_t time_state_changed;
 
     /**
      * Last time the CV limit was reached
      */
-    time_t time_target_voltage_reached = CHARGER_TIME_NEVER;
+    time_t time_target_voltage_reached;
 
     /**
      * Counts the number of seconds during which the target voltage of current charging phase was
@@ -409,7 +412,7 @@ public:
     /**
      * Timestamp after finish of last equalization charge
      */
-    time_t time_last_equalization = CHARGER_TIME_NEVER;
+    time_t time_last_equalization;
 
     /**
      * Deep discharge counter value after last equalization
@@ -429,46 +432,64 @@ public:
     /**
      * Last time a control message from external device was received
      */
-    time_t time_last_ctrl_msg = CHARGER_TIME_NEVER;
+    time_t time_last_ctrl_msg;
 
     /**
      * Target current of the converter if operating in follower mode (received from external
      * converter with higher priority via CAN)
      */
     float target_current_control;
-
-    /**
-     * Detect if two batteries are connected in series (12V/24V auto-detection)
-     */
-    void detect_num_batteries(BatConf *bat) const;
-
-    /**
-     * Discharging control update (for load output), should be called once per second
-     */
-    void discharge_control(BatConf *bat_conf);
-
-    /**
-     * Charger state machine update, should be called once per second
-     */
-    void charge_control(BatConf *bat_conf);
-
-    /**
-     * SOC estimation
-     *
-     * Must be called exactly once per second, otherwise SOC calculation gets wrong.
-     */
-    void update_soc(BatConf *bat_conf);
-
-    /**
-     * Initialize terminal and dc bus for battery connection
-     *
-     * @param bat Configuration to be used for terminal setpoints
-     */
-    void init_terminal(BatConf *bat) const;
-
-private:
-    void enter_state(int next_state);
 };
+
+/**
+ * Initialize charger struct
+ *
+ * @param charger Charger
+ * @param port Power port of the battery
+ */
+void charger_init(struct charger *charger, struct power_port *port);
+
+/**
+ * Detect if two batteries are connected in series (12V/24V auto-detection)
+ *
+ * @param charger Charger
+ * @param bat Battery configuration
+ */
+void charger_detect_num_batteries(struct charger *charger, struct bat_conf *bat);
+
+/**
+ * Discharging control update (for load output), should be called once per second
+ *
+ * @param charger Charger
+ * @param bat_conf Battery configuration
+ */
+void charger_discharge_control(struct charger *charger, struct bat_conf *bat_conf);
+
+/**
+ * Charger state machine update, should be called once per second
+ *
+ * @param charger Charger
+ * @param bat_conf Battery configuration
+ */
+void charger_charge_control(struct charger *charger, struct bat_conf *bat_conf);
+
+/**
+ * SOC estimation
+ *
+ * Must be called exactly once per second, otherwise SOC calculation gets wrong.
+ *
+ * @param charger Charger
+ * @param bat_conf Battery configuration
+ */
+void charger_update_soc(struct charger *charger, struct bat_conf *bat_conf);
+
+/**
+ * Initialize terminal and dc bus for battery connection
+ *
+ * @param charger Charger
+ * @param bat Configuration to be used for terminal setpoints
+ */
+void charger_init_terminal(struct charger *charger, struct bat_conf *bat);
 
 /**
  * Basic initialization of battery configuration
@@ -482,26 +503,35 @@ private:
  * @param num_cells Number of cells (e.g. 6 for 12V lead-acid battery)
  * @param nominal_capacity Nominal capacity (Ah)
  */
-void battery_conf_init(BatConf *bat, int type, int num_cells, float nominal_capacity);
+void battery_conf_init(struct bat_conf *bat, int type, int num_cells, float nominal_capacity);
 
 /**
  * Checks battery user settings for plausibility
  */
-bool battery_conf_check(BatConf *bat);
+bool battery_conf_check(struct bat_conf *bat);
 
 /**
  * Overwrites battery settings (config should be checked first)
  *
  * Settings specified in bat_user will be copied to actual battery_t,
  * if suggested updates are valid (includes plausibility check!)
+ *
+ * @param source Source configuration
+ * @param destination Destination configuration
+ * @param charger Charger to be reset if the capacity changed (can be NULL)
  */
-void battery_conf_overwrite(BatConf *source, BatConf *destination, Charger *charger = NULL);
+void battery_conf_overwrite(struct bat_conf *source, struct bat_conf *destination,
+                            struct charger *charger);
 
 /**
  * Checks if incoming configuration is different to current configuration
  *
  * Returns true if changed
  */
-bool battery_conf_changed(BatConf *a, BatConf *b);
+bool battery_conf_changed(struct bat_conf *a, struct bat_conf *b);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* BAT_CHARGER_H */
