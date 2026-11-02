@@ -69,9 +69,9 @@ void oled_update()
     char buf[30];
 
 #if CONFIG_HV_TERMINAL_SOLAR || CONFIG_PWM_TERMINAL_SOLAR
-    struct power_port &in_terminal = solar_terminal;
+    struct power_port *in_terminal = &solar_terminal;
 #elif CONFIG_HV_TERMINAL_NANOGRID
-    struct power_port &in_terminal = grid_terminal;
+    struct power_port *in_terminal = &grid_terminal;
 #endif
 
 #if BOARD_HAS_PWM_PORT
@@ -125,17 +125,17 @@ void oled_update()
     // solar panel data (values close to zero are printed as 0 to remove negative zeros)
     if (pwm_enabled) {
         snprintf(buf, sizeof(buf), "%4.0fW",
-                 (fabsf(in_terminal.power) < 1.0F) ? 0.0 : -(double)in_terminal.power);
+                 (fabsf(in_terminal->power) < 1.0F) ? 0.0 : -(double)in_terminal->power);
         cfb_print(display, buf, 0, 18);
     }
     else {
         cfb_print(display, "n/a", 8, 18);
     }
 #if BOARD_HAS_PWM_PORT
-    if (in_terminal.bus->voltage > bat_terminal.bus->voltage)
+    if (in_terminal->bus->voltage > bat_terminal.bus->voltage)
 #endif
     {
-        snprintf(buf, sizeof(buf), "%4.1fV", (double)in_terminal.bus->voltage);
+        snprintf(buf, sizeof(buf), "%4.1fV", (double)in_terminal->bus->voltage);
         cfb_print(display, buf, 0, 26);
     }
 
@@ -160,7 +160,7 @@ void oled_update()
     float load_energy_Wh = 0.0F;
 #endif
 
-    snprintf(buf, sizeof(buf), "Day +%5.0fWh -%5.0fWh", (double)in_terminal.neg_energy_Wh,
+    snprintf(buf, sizeof(buf), "Day +%5.0fWh -%5.0fWh", (double)in_terminal->neg_energy_Wh,
              (double)fabsf(load_energy_Wh));
     cfb_print(display, buf, 0, 36);
     snprintf(buf, sizeof(buf), "Tot +%4.1fkWh -%4.1fkWh", dev_stat.solar_in_total_Wh / 1000.0,

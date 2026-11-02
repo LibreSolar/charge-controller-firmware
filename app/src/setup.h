@@ -31,9 +31,27 @@ extern struct power_port pwm_port;
 extern struct pwm_switch pwm_switch;
 #endif
 
-extern struct power_port &bat_terminal;
-extern struct power_port &solar_terminal;
-extern struct power_port &grid_terminal;
+/*
+ * Aliases for the ports depending on the configured use case (macros instead of pointers, so that
+ * they can be used in static initializers, e.g. for ThingSet data objects)
+ */
+#if CONFIG_HV_TERMINAL_SOLAR
+#define solar_terminal hv_terminal
+#elif CONFIG_LV_TERMINAL_SOLAR
+#define solar_terminal lv_terminal
+#elif CONFIG_PWM_TERMINAL_SOLAR
+#define solar_terminal pwm_port
+#endif
+
+#if CONFIG_HV_TERMINAL_NANOGRID
+#define grid_terminal hv_terminal
+#endif
+
+#if CONFIG_LV_TERMINAL_BATTERY
+#define bat_terminal lv_terminal
+#elif CONFIG_HV_TERMINAL_BATTERY
+#define bat_terminal hv_terminal
+#endif
 
 extern struct device_status dev_stat;
 extern struct charger charger;

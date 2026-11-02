@@ -23,6 +23,7 @@
 #include "leds.h"       // LED switching using charlieplexing
 #include "load.h"       // load and USB output management
 #include "pwm_switch.h" // PWM charge controller
+#include "setup.h"
 
 // low voltage terminal (battery for typical MPPT)
 extern struct power_port lv_terminal;
@@ -57,24 +58,6 @@ struct load_output load;
 #if BOARD_HAS_USB_OUTPUT
 struct power_port usb_port = { .bus = &lv_bus };
 struct load_output usb_pwr;
-#endif
-
-#if CONFIG_HV_TERMINAL_SOLAR
-struct power_port &solar_terminal = hv_terminal;
-#elif CONFIG_LV_TERMINAL_SOLAR
-struct power_port &solar_terminal = lv_terminal;
-#elif CONFIG_PWM_TERMINAL_SOLAR
-struct power_port &solar_terminal = pwm_port;
-#endif
-
-#if CONFIG_HV_TERMINAL_NANOGRID
-struct power_port &grid_terminal = hv_terminal;
-#endif
-
-#if CONFIG_LV_TERMINAL_BATTERY
-struct power_port &bat_terminal = lv_terminal;
-#elif CONFIG_HV_TERMINAL_BATTERY
-struct power_port &bat_terminal = hv_terminal;
 #endif
 
 struct charger charger;

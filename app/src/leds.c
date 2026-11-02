@@ -60,6 +60,8 @@
  *     {2, 0, 1},
  * };
  */
+#ifndef UNIT_TEST
+
 #define LED_STATES(node_id) DT_PROP(node_id, states),
 static const int led_pin_states[NUM_LEDS][NUM_LED_PINS] = { DT_FOREACH_CHILD(DT_PATH(leds),
                                                                              LED_STATES) };
@@ -67,7 +69,7 @@ static const int led_pin_states[NUM_LEDS][NUM_LED_PINS] = { DT_FOREACH_CHILD(DT_
 /*
  * GPIO pin numbers (for up to 5 LED pins)
  */
-static const gpio_dt_spec led_gpios[] = {
+static const struct gpio_dt_spec led_gpios[] = {
     GPIO_DT_SPEC_GET_BY_IDX(DT_PATH(leds), gpios, 0),
 #if NUM_LED_PINS >= 2
     GPIO_DT_SPEC_GET_BY_IDX(DT_PATH(leds), gpios, 1),
@@ -82,6 +84,8 @@ static const gpio_dt_spec led_gpios[] = {
     GPIO_DT_SPEC_GET_BY_IDX(DT_PATH(leds), gpios, 4),
 #endif
 };
+
+#endif /* UNIT_TEST */
 
 static int led_states[NUM_LEDS];      // must be one of enum LedState
 static int trigger_timeout[NUM_LEDS]; // seconds until trigger should end

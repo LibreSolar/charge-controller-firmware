@@ -162,11 +162,11 @@ void device_status_update_min_max_values(struct device_status *ds)
     }
 #endif
 
-    if (charger.bat_temperature > static_cast<float>(ds->bat_temp_max)) {
+    if (charger.bat_temperature > (float)(ds->bat_temp_max)) {
         ds->bat_temp_max = charger.bat_temperature;
     }
 
-    if (ds->internal_temp > static_cast<float>(ds->int_temp_max)) {
+    if (ds->internal_temp > (float)(ds->int_temp_max)) {
         ds->int_temp_max = ds->internal_temp;
     }
 }
