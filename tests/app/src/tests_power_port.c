@@ -70,31 +70,31 @@ ZTEST(power_port, test_charging_energy_calculation_valid)
     energy_calculation_init();
     // charging only during sun hours
     assert_float_equal(
-        round(lv_terminal.pos_energy_Wh),
-        round(sun_hours * lv_terminal.bus->voltage * (dcdc_current_sun - load_current)));
+        roundf(lv_terminal.pos_energy_Wh),
+        roundf(sun_hours * lv_terminal.bus->voltage * (dcdc_current_sun - load_current)));
 }
 
 ZTEST(power_port, test_discharging_energy_calculation_valid)
 {
     energy_calculation_init();
     // discharging (sum of current) only during dis hours
-    assert_float_equal(round(lv_terminal.neg_energy_Wh),
-                       round(night_hours * lv_terminal.bus->voltage * adcval.load_current));
+    assert_float_equal(roundf(lv_terminal.neg_energy_Wh),
+                       roundf(night_hours * lv_terminal.bus->voltage * adcval.load_current));
 }
 
 ZTEST(power_port, test_solar_input_energy_calculation_valid)
 {
     energy_calculation_init();
-    assert_float_equal(round(hv_terminal.neg_energy_Wh),
-                       round(sun_hours * lv_terminal.bus->voltage * dcdc_current_sun));
+    assert_float_equal(roundf(hv_terminal.neg_energy_Wh),
+                       roundf(sun_hours * lv_terminal.bus->voltage * dcdc_current_sun));
 }
 
 ZTEST(power_port, test_load_output_energy_calculation_valid)
 {
     energy_calculation_init();
     assert_float_equal(
-        round(load.port->pos_energy_Wh),
-        round((sun_hours + night_hours) * lv_terminal.bus->voltage * adcval.load_current));
+        roundf(load.port->pos_energy_Wh),
+        roundf((sun_hours + night_hours) * lv_terminal.bus->voltage * adcval.load_current));
 }
 
 ZTEST_SUITE(power_port, NULL, NULL, NULL, NULL, NULL);

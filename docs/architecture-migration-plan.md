@@ -189,7 +189,7 @@ Move all remaining hardware access from `app/src` into Zephyr drivers.
   - DC/DC duty cycle step size configurable via `CONFIG_DCDC_DUTY_STEP_SIZE` instead of
     depending on the SoC series in the code
 
-### Step 1b: Conversion from C++ to C
+### Step 1b: Conversion from C++ to C (done)
 
 Convert the application from C++ to C, so that the power model and all further modules can be
 written in C and instantiated from the devicetree with static initializers.

@@ -75,14 +75,17 @@ following configuration:
     CONFIG_THINGSET_SERIAL_PUB_DEFAULT=n
 
 
-Custom functions (separate C/C++ files)
----------------------------------------
+Custom functions (separate C files)
+-----------------------------------
 
 If you want experiment with some completely new functions for the charge controller, new files
 should be stored in a subfolder ``src/custom``.
 
 To add the files to the firmware build, create an own CMakeLists.txt in the folder and enable the
 Kconfig option ``CONFIG_CUSTOMIZATION``.
+
+The firmware is written in C. C++ files can still be used for customizations, but C++ support has
+to be enabled with ``CONFIG_CPP=y`` in this case.
 
 If you think the customization could be relevant for others, please consider sending a pull request.
 Integrating features into the upstream charge controller firmware guarantees that the feature stays

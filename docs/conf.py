@@ -36,5 +36,5 @@ html_favicon = "static/images/favicon.ico"
 
 breathe_projects = {"app": "build/doxygen/xml"}
 breathe_default_project = "app"
-breathe_domain_by_extension = {"h": "cpp", "c": "c"}
+breathe_domain_by_extension = {"h": "c", "c": "c"}
 breathe_default_members = ("members", )

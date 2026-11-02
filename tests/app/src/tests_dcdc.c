@@ -14,7 +14,7 @@
 
 #include "setup.h"
 
-static void init_structs_buck(int num_batteries = 1)
+static void init_structs_buck(int num_batteries)
 {
     half_bridge_stop(dcdc.half_bridge);
 
@@ -47,7 +47,7 @@ static void init_structs_buck(int num_batteries = 1)
 static void start_buck()
 {
     dev_stat.error_flags = 0;
-    init_structs_buck();
+    init_structs_buck(1);
     half_bridge_set_duty_limits(dcdc.half_bridge, 12 / dcdc.hs_voltage_max, 0.97);
     half_bridge_set_duty_cycle(dcdc.half_bridge, 0.97);
     dcdc_control(&dcdc);
@@ -56,7 +56,7 @@ static void start_buck()
     zassert_equal(dcdc.state, DCDC_CONTROL_MPPT);
 }
 
-static void init_structs_boost(int num_batteries = 1)
+static void init_structs_boost(int num_batteries)
 {
     half_bridge_stop(dcdc.half_bridge);
 
@@ -88,7 +88,7 @@ static void init_structs_boost(int num_batteries = 1)
 
 static void start_boost()
 {
-    init_structs_boost();
+    init_structs_boost(1);
     half_bridge_set_duty_limits(dcdc.half_bridge, 12 / dcdc.hs_voltage_max, 0.97);
     half_bridge_set_duty_cycle(dcdc.half_bridge, 0.97);
     dcdc_control(&dcdc);
@@ -99,7 +99,7 @@ static void start_boost()
 
 ZTEST(dcdc, test_start_valid_mppt_buck)
 {
-    init_structs_buck();
+    init_structs_buck(1);
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_BUCK);
 }
 
@@ -111,7 +111,7 @@ ZTEST(dcdc, test_start_valid_mppt_buck_dual_battery)
 
 ZTEST(dcdc, test_start_valid_mppt_boost)
 {
-    init_structs_boost();
+    init_structs_boost(1);
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_BOOST);
 }
 
@@ -123,7 +123,7 @@ ZTEST(dcdc, test_start_valid_mppt_boost_dual_battery)
 
 ZTEST(dcdc, test_no_start_before_restart_delay)
 {
-    init_structs_buck();
+    init_structs_buck(1);
     dcdc.off_timestamp = time(NULL) - dcdc.restart_interval + 1;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
     dcdc.off_timestamp = time(NULL) - dcdc.restart_interval;
@@ -132,14 +132,14 @@ ZTEST(dcdc, test_no_start_before_restart_delay)
 
 ZTEST(dcdc, test_no_start_if_dcdc_disabled)
 {
-    init_structs_buck();
+    init_structs_buck(1);
     dcdc.enable = false;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }
 
 ZTEST(dcdc, test_no_start_if_dcdc_lv_voltage_low)
 {
-    init_structs_buck();
+    init_structs_buck(1);
     lv_terminal.bus->voltage = dcdc.ls_voltage_min - 0.5f;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }
@@ -148,28 +148,28 @@ ZTEST(dcdc, test_no_start_if_dcdc_lv_voltage_low)
 
 ZTEST(dcdc, test_no_buck_start_if_bat_voltage_high)
 {
-    init_structs_buck();
+    init_structs_buck(1);
     lv_terminal.bus->voltage = bat_conf.topping_voltage + 0.1f;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }
 
 ZTEST(dcdc, test_no_buck_start_if_bat_chg_not_allowed)
 {
-    init_structs_buck();
+    init_structs_buck(1);
     lv_terminal.bus->sink_current_margin = 0;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }
 
 ZTEST(dcdc, test_no_buck_start_if_solar_voltage_high)
 {
-    init_structs_buck();
+    init_structs_buck(1);
     hv_terminal.bus->voltage = dcdc.hs_voltage_max + 1;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }
 
 ZTEST(dcdc, test_no_buck_start_if_solar_voltage_low)
 {
-    init_structs_buck();
+    init_structs_buck(1);
     hv_terminal.bus->voltage = 17;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }
@@ -178,28 +178,28 @@ ZTEST(dcdc, test_no_buck_start_if_solar_voltage_low)
 
 ZTEST(dcdc, test_no_boost_start_if_bat_voltage_high)
 {
-    init_structs_boost();
+    init_structs_boost(1);
     hv_terminal.bus->voltage = bat_conf.topping_voltage + 0.1f;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }
 
 ZTEST(dcdc, test_no_boost_start_if_bat_chg_not_allowed)
 {
-    init_structs_boost();
+    init_structs_boost(1);
     hv_terminal.bus->sink_current_margin = 0;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }
 
 ZTEST(dcdc, test_no_boost_start_if_solar_voltage_high)
 {
-    init_structs_boost();
+    init_structs_boost(1);
     lv_terminal.bus->voltage = dcdc.ls_voltage_max + 1;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }
 
 ZTEST(dcdc, test_no_boost_start_if_solar_voltage_low)
 {
-    init_structs_boost();
+    init_structs_boost(1);
     lv_terminal.bus->voltage = 17;
     zassert_equal(dcdc_check_start_conditions(&dcdc), DCDC_MODE_OFF);
 }

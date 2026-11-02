@@ -18,27 +18,27 @@ static AdcValues adcval;
 
 ZTEST(daq, test_check_solar_terminal_readings)
 {
-    assert_float_equal(round(hv_terminal.bus->voltage * 10) / 10, adcval.solar_voltage);
-    assert_float_equal(-round(hv_terminal.current * 10) / 10,
+    assert_float_equal(roundf(hv_terminal.bus->voltage * 10) / 10, adcval.solar_voltage);
+    assert_float_equal(-roundf(hv_terminal.current * 10) / 10,
                        adcval.dcdc_current / adcval.solar_voltage * adcval.battery_voltage);
 }
 
 ZTEST(daq, test_check_bat_terminal_readings)
 {
-    assert_float_equal(round(lv_terminal.bus->voltage * 10) / 10, adcval.battery_voltage);
-    assert_float_equal(round(lv_terminal.current * 10) / 10,
+    assert_float_equal(roundf(lv_terminal.bus->voltage * 10) / 10, adcval.battery_voltage);
+    assert_float_equal(roundf(lv_terminal.current * 10) / 10,
                        adcval.dcdc_current - adcval.load_current);
 }
 
 ZTEST(daq, test_check_load_terminal_readings)
 {
-    assert_float_equal(round(load.port->bus->voltage * 10) / 10, adcval.battery_voltage);
-    assert_float_equal(round(load.port->current * 10) / 10, adcval.load_current);
+    assert_float_equal(roundf(load.port->bus->voltage * 10) / 10, adcval.battery_voltage);
+    assert_float_equal(roundf(load.port->current * 10) / 10, adcval.load_current);
 }
 
 void check_temperature_readings()
 {
-    assert_float_equal(round(charger.bat_temperature * 10) / 10, adcval.bat_temperature);
+    assert_float_equal(roundf(charger.bat_temperature * 10) / 10, adcval.bat_temperature);
 }
 
 ZTEST(daq, test_adc_alert_lv_undervoltage_triggering)

@@ -29,7 +29,7 @@ with open("app/src/data_objects.h", 'r') as fd:
             continue
 
 # get actual metadata from data_objects file
-with open("app/src/data_objects.cpp", 'r') as fd:
+with open("app/src/data_objects.c", 'r') as fd:
     json_str = ""
     group_name = ""
     save_lines = False

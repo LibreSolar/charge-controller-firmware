@@ -21,13 +21,13 @@ zephyr_include_directories(../../app/src)
 zephyr_include_directories(../../../modules/thingset/src)
 
 target_sources(app PRIVATE
-        src/daq_stub.cpp
-        src/tests_bat_charger.cpp
-        src/tests_daq.cpp
-        src/tests_dcdc.cpp
-        src/tests_device_status.cpp
-        src/tests_load.cpp
-        src/tests_power_port.cpp
+        src/daq_stub.c
+        src/tests_bat_charger.c
+        src/tests_daq.c
+        src/tests_dcdc.c
+        src/tests_device_status.c
+        src/tests_load.c
+        src/tests_power_port.c
 )
 
 # determine git tag and commit hash for automatic firmware versioning
