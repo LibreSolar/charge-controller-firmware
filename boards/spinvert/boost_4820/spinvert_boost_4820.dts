@@ -87,7 +87,9 @@
 		i-dcdc {
 			io-channels = <&adc1 3>;
 			// amp gain: 50 (INA299A2), resistor: 2 mOhm, offset set via REF pin (DAC1)
-			multiplier = <1000>;	// 1000
+			// negative: shunt reads positive for current from low to high side (boost), but
+			// the application expects positive inductor current in buck direction
+			multiplier = <(-1000)>;	// -1000
 			divider = <100>;	// 2*50
 		};
 
