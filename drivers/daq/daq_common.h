@@ -105,7 +105,9 @@ static inline void daq_common_sample_done(const struct device *dev)
  */
 
 #define DAQ_FILTER_CONST(child) DT_PROP(child, filter_const),
-#define DAQ_GAIN(child)         ((float)DT_PROP(child, multiplier) / DT_PROP(child, divider)),
+/* devicetree integers are generated as unsigned literals, so negative values need the cast */
+#define DAQ_GAIN(child)                                                                            \
+    ((float)(int32_t)DT_PROP(child, multiplier) / DT_PROP(child, divider)),
 #define DAQ_OFFSET(child)       DT_PROP_OR(child, offset, 0),
 #define DAQ_ADC_CHANNEL(child)  DT_IO_CHANNELS_INPUT(child),
 #define DAQ_ENABLE_GPIO(child)  GPIO_DT_SPEC_GET_OR(child, enable_gpios, { 0 }),

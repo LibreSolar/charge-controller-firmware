@@ -29,6 +29,10 @@ child-binding:
       description: |
         Gain numerator, e.g. the resistance of the full path through a voltage divider.
 
+        May be negative to invert the sign of the measurement, e.g. for a current sense
+        amplifier connected with reversed polarity. Negative values must be written in
+        parentheses, e.g. <(-1000)>.
+
     divider:
       type: int
       required: true
