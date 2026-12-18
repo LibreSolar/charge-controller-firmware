@@ -11,3 +11,19 @@ description: |
 compatible: "libresolar,stm32-daq"
 
 include: daq-common.yaml
+
+properties:
+  vref-supply:
+    type: phandle
+    description: |
+      Regulator supplying the reference voltage of the ADC and DAC (VREF+), typically the
+      internal VREFBUF of the MCU (st,stm32-vrefbuf). The regulator is enabled during
+      initialization, before the ADC is calibrated.
+
+      If not specified, VREF+ is expected to be connected to VDDA.
+
+      In both cases, the actual reference voltage is calculated from the factory-calibrated
+      internal reference voltage (VREFINT), so a vref-mcu channel is required.
+
+      Only evaluated by the driver for STM32F0, STM32L0 and STM32G0. The STM32G4 driver always
+      configures the VREFBUF to 2.048 V.

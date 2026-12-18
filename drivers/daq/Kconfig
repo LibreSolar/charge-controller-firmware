@@ -29,6 +29,7 @@ config DAQ_STM32_CHSEL
     select USE_STM32_LL_ADC
     select USE_STM32_LL_DAC
     select USE_STM32_LL_DMA
+    select REGULATOR if $(dt_compat_any_has_prop,$(DT_COMPAT_LIBRESOLAR_STM32_DAQ),vref-supply)
     help
       Enable DAQ driver for STM32 ADCs converting the selected channels in ascending order
       (STM32F0, STM32L0 and STM32G0).

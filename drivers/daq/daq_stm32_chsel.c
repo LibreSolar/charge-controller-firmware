@@ -18,6 +18,7 @@
 #include "daq_stm32.h"
 
 #include <zephyr/device.h>
+#include <zephyr/drivers/regulator.h>
 #include <zephyr/irq.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -33,6 +34,22 @@ LOG_MODULE_DECLARE(daq, CONFIG_DAQ_LOG_LEVEL);
 BUILD_ASSERT(DT_NUM_INST_STATUS_OKAY(DT_DRV_COMPAT) <= 1, "Only one DAQ instance supported");
 
 #define DAQ_NODE DT_DRV_INST(0)
+
+#define HAS_VREF_SUPPLY DT_NODE_HAS_PROP(DAQ_NODE, vref_supply)
+
+#if HAS_VREF_SUPPLY
+#define VREF_SUPPLY_IS_VREFBUF \
+    DT_NODE_HAS_COMPAT(DT_PHANDLE(DAQ_NODE, vref_supply), st_stm32_vrefbuf)
+#else
+#define VREF_SUPPLY_IS_VREFBUF 0
+#endif
+
+#if VREF_SUPPLY_IS_VREFBUF
+#include <stm32_ll_system.h>
+
+/* generous limit, startup time depends on the capacitance at the VREF+ pin */
+#define VREFBUF_READY_TIMEOUT_US 10000
+#endif
 
 #define ADC_CHSEL_FN(child) BIT(DT_IO_CHANNELS_INPUT(child)) |
 #define ADC_CHSEL           (DT_FOREACH_CHILD(DAQ_NODE, ADC_CHSEL_FN) 0)
@@ -59,7 +76,7 @@ static struct daq_stm32_data daq_stm32_data = {
 
 static void dac_setup(void)
 {
-    /* DAC1 at PA4 as reference voltage for current measurement amplifiers at 0.1 * VCC */
+    /* DAC1 at PA4 as reference voltage for current measurement amplifiers at 0.1 * VREF+ */
     LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_DAC1);
     LL_DAC_SetOutputBuffer(DAC1, LL_DAC_CHANNEL_1, LL_DAC_OUTPUT_BUFFER_ENABLE);
     LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1);
@@ -193,6 +210,49 @@ static void trigger_conversion(struct k_timer *timer)
     LL_ADC_REG_StartConversion(ADC1);
 }
 
+#if HAS_VREF_SUPPLY
+/*
+ * Enable the regulator supplying VREF+ (e.g. VREFBUF).
+ *
+ * Its nominal voltage is intentionally not used as fixed reference. The actual reference voltage
+ * is still calculated from the factory-calibrated VREFINT channel, which compensates the
+ * tolerance of the regulator output.
+ */
+static int vref_setup(void)
+{
+    const struct device *vref = DEVICE_DT_GET(DT_PHANDLE(DAQ_NODE, vref_supply));
+    int err;
+
+    if (!device_is_ready(vref)) {
+        LOG_ERR("VREF+ regulator not ready");
+        return -ENODEV;
+    }
+
+    err = regulator_enable(vref);
+    if (err != 0) {
+        LOG_ERR("Failed to enable VREF+ regulator: %d", err);
+        return err;
+    }
+
+#if VREF_SUPPLY_IS_VREFBUF
+    /*
+     * The VREFBUF driver doesn't wait until the output capacitor is charged. The ADC calibration
+     * must not be started before VREF+ is stable, as it would result in a wrong offset.
+     */
+    int timeout_us = VREFBUF_READY_TIMEOUT_US;
+    while (!LL_VREFBUF_IsVREFReady() && timeout_us-- > 0) {
+        k_busy_wait(1);
+    }
+    if (timeout_us < 0) {
+        LOG_ERR("VREFBUF not ready");
+        return -ETIMEDOUT;
+    }
+#endif
+
+    return 0;
+}
+#endif /* HAS_VREF_SUPPLY */
+
 static int daq_stm32_init(const struct device *dev)
 {
     const struct daq_common_config *config = dev->config;
@@ -219,6 +279,14 @@ static int daq_stm32_init(const struct device *dev)
     if (err != 0) {
         return err;
     }
+
+#if HAS_VREF_SUPPLY
+    // reference voltage must be available before the DAC and ADC are used
+    err = vref_setup();
+    if (err != 0) {
+        return err;
+    }
+#endif
 
     dac_setup();
 
