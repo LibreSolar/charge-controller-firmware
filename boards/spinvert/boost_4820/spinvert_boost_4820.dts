@@ -191,12 +191,16 @@ zephyr_udc0: &usb {
 	status = "okay";
 };
 
+&adc1_common {
+	st,adc-clock-source = "SYNC";
+	st,adc-prescaler = <4>;
+	status = "okay";
+};
+
 &adc1 {
 	pinctrl-0 = <&adc1_in0_pa0 &adc1_in2_pa2 &adc1_in3_pa3 &adc1_in5_pa5 &adc1_in6_pa6
 		     &adc1_in8_pb0 &adc1_in9_pb1 &adc1_in10_pb2>;
 	pinctrl-names = "default";
-	st,adc-clock-source = "SYNC";
-	st,adc-prescaler = <4>;
 	status = "okay";
 };
 
