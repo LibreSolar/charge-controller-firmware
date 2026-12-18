@@ -70,6 +70,7 @@
 
 	adc-inputs {
 		compatible = "libresolar,stm32-daq";
+		vref-supply = <&vrefbuf>;
 
 		i-dump-load {
 			io-channels = <&adc1 0>;
@@ -80,8 +81,8 @@
 
 		v-low {
 			io-channels = <&adc1 2>;
-			multiplier = <105600>;
-			divider = <5600>;
+			multiplier = <102700>;
+			divider = <2700>;
 		};
 
 		i-dcdc {
@@ -95,8 +96,8 @@
 
 		v-high {
 			io-channels = <&adc1 5>;
-			multiplier = <102200>;
-			divider = <2200>;
+			multiplier = <102700>;
+			divider = <2700>;
 		};
 
 		daq_temp_fets: temp-fets {
@@ -201,6 +202,16 @@ zephyr_udc0: &usb {
 	pinctrl-0 = <&adc1_in0_pa0 &adc1_in2_pa2 &adc1_in3_pa3 &adc1_in5_pa5 &adc1_in6_pa6
 		     &adc1_in8_pb0 &adc1_in9_pb1 &adc1_in10_pb2>;
 	pinctrl-names = "default";
+	status = "okay";
+};
+
+/*
+ * VREF+ is not connected to VDDA, but supplied by the internal VREFBUF (also used as pull-up
+ * voltage for the MOSFET NTC)
+ */
+&vrefbuf {
+	regulator-init-microvolt = <2048000>;
+	vrefp-output-enable;
 	status = "okay";
 };
 
