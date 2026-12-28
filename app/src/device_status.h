@@ -101,6 +101,12 @@ enum ErrorFlag
      */
     ERR_PWM_SWITCH_OVERVOLTAGE = 1U << 16,
 
+    /** Overvoltage at low-side input of the DC/DC (e.g. generator in boost mode)
+     *
+     * Set in DAQ alert and never cleared
+     */
+    ERR_DCDC_LS_OVERVOLTAGE = 1U << 17,
+
     /** Mask to catch all error flags (up to 32 errors)
      */
     ERR_ANY_ERROR = UINT32_MAX,

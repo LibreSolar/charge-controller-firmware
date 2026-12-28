@@ -60,6 +60,9 @@ int main(void)
 #if BOARD_HAS_DCDC
     // requires the reference voltage, which may be calculated from initial measurements
     daq_set_hv_limit(DT_PROP(DT_PATH(pcb), hs_voltage_max));
+#if CONFIG_LV_TERMINAL_SOLAR
+    daq_set_lv_input_limit(DT_PROP(DT_PATH(pcb), ls_voltage_max));
+#endif
 #endif
 
     charger_detect_num_batteries(&charger, &bat_conf); // check if we have 24V instead of 12V system
@@ -145,8 +148,10 @@ void control_thread()
         // convert ADC readings to meaningful measurement values
         daq_update();
 
+#if !CONFIG_LV_TERMINAL_SOLAR
         // alerts should trigger only for transients, so update based on actual voltage
         daq_set_lv_limits(lv_terminal.bus->voltage * 1.2F, lv_terminal.bus->voltage * 0.8F);
+#endif
 
         power_port_update_bus_current_margins(&lv_terminal);
 

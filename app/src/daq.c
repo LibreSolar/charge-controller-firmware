@@ -275,4 +275,23 @@ void daq_set_hv_limit(float hv_overvoltage)
         LOG_ERR("Failed to set high-side overvoltage alert: %d", err);
     }
 }
+
+static void lv_input_overvoltage_alert(const struct device *dev, int channel)
+{
+    // the battery is not affected, so the charger state is not changed
+    dcdc_stop(&dcdc);
+
+    device_status_set_error(&dev_stat, ERR_DCDC_LS_OVERVOLTAGE);
+
+    LOG_ERR("Low-side input overvoltage alert");
+}
+
+void daq_set_lv_input_limit(float lv_overvoltage)
+{
+    int err = daq_set_alert(daq, DAQ_CH(v_low), DAQ_ALERT_UPPER, lv_overvoltage,
+                            lv_input_overvoltage_alert);
+    if (err != 0) {
+        LOG_ERR("Failed to set low-side input overvoltage alert: %d", err);
+    }
+}
 #endif

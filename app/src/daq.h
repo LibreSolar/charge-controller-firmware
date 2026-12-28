@@ -77,6 +77,17 @@ void daq_set_lv_limits(float lv_overvoltage, float lv_undervoltage);
 void daq_set_hv_limit(float hv_overvoltage);
 
 /**
+ * Set lv side voltage limit where an alert should be triggered if the lv side is an input (e.g.
+ * solar panel or generator in boost mode)
+ *
+ * In contrast to a battery, the voltage of an input may change quickly during normal operation, so
+ * daq_set_lv_limits() with limits relative to the actual voltage must not be used.
+ *
+ * @param lv_overvoltage Upper voltage limit
+ */
+void daq_set_lv_input_limit(float lv_overvoltage);
+
+/**
  * @}
  */
 

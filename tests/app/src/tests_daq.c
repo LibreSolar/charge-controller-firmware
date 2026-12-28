@@ -117,6 +117,35 @@ ZTEST(daq, test_adc_alert_hv_overvoltage_triggering)
     zassert_equal(dcdc.state, DCDC_CONTROL_OFF);
 }
 
+ZTEST(daq, test_adc_alert_lv_input_overvoltage_triggering)
+{
+    const float limit = 20.0F;
+
+    device_status_clear_error(&dev_stat, ERR_ANY_ERROR);
+    daq_set_lv_input_limit(limit);
+    dcdc.state = DCDC_CONTROL_MPPT;
+    charger.state = CHG_STATE_BULK;
+
+    // fast voltage rise below the limit must not trigger the alert
+    adcval.battery_voltage = limit - 0.5F;
+    prepare_adc_readings(adcval);
+    daq_emul_process(DAQ_DEV, DAQ_CH(v_low));
+    daq_emul_process(DAQ_DEV, DAQ_CH(v_low));
+    zassert_equal(device_status_has_error(&dev_stat, ERR_ANY_ERROR), false);
+    zassert_equal(dcdc.state, DCDC_CONTROL_MPPT);
+
+    // overvoltage test
+    adcval.battery_voltage = limit + 0.5F;
+    prepare_adc_readings(adcval);
+    daq_emul_process(DAQ_DEV, DAQ_CH(v_low));
+    zassert_equal(device_status_has_error(&dev_stat, ERR_DCDC_LS_OVERVOLTAGE), false);
+    daq_emul_process(DAQ_DEV, DAQ_CH(v_low));
+    zassert_equal(device_status_has_error(&dev_stat, ERR_DCDC_LS_OVERVOLTAGE), true);
+    zassert_equal(device_status_has_error(&dev_stat, ERR_BAT_OVERVOLTAGE), false);
+    zassert_equal(dcdc.state, DCDC_CONTROL_OFF);
+    zassert_equal(charger.state, CHG_STATE_BULK);
+}
+
 /** Data acquisition tests
  *
  * Purpose: Check if raw data from 2 voltage and 2 current measurements are converted
