@@ -4,11 +4,11 @@ Data Acquisition
 Driver
 ------
 
-.. doxygenfile:: drivers/daq.h
+.. doxygengroup:: daq_interface
    :project: app
 
 Application
 -----------
 
-.. doxygenfile:: src/daq.h
+.. doxygengroup:: daq_app
    :project: app

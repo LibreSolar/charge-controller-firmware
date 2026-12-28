@@ -7,10 +7,6 @@
 /**
  * @file
  * @brief Data Acquisition (DAQ)
- *
- * Measurements are taken by the DAQ driver. This module converts them to the measurement values
- * stored in the structs of the power ports and DC buses, which are afterwards used by the control
- * algorithms.
  */
 
 #ifndef DAQ_H_
@@ -24,6 +20,16 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+/**
+ * @defgroup daq_app DAQ application
+ *
+ * Measurements are taken by the DAQ driver. This module converts them to the measurement values
+ * stored in the structs of the power ports and DC buses, which are afterwards used by the control
+ * algorithms.
+ *
+ * @{
+ */
 
 /** DAQ devicetree node */
 #define DAQ_NODE DT_PATH(adc_inputs)
@@ -69,6 +75,10 @@ void daq_set_lv_limits(float lv_overvoltage, float lv_undervoltage);
  * @param hv_overvoltage Upper voltage limit
  */
 void daq_set_hv_limit(float hv_overvoltage);
+
+/**
+ * @}
+ */
 
 #ifdef __cplusplus
 }

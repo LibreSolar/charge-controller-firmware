@@ -10,16 +10,6 @@
 /**
  * @file
  * @brief Data acquisition (DAQ) driver API
- *
- * The DAQ samples all inputs defined as child nodes of the DAQ devicetree node with 1 kHz. Each
- * reading is low-pass filtered and checked against an upper and a lower limit, which can trigger
- * an alert callback.
- *
- * Raw readings are 16-bit values, even though the STM32 ADCs natively support 12-bit only.
- * Left-aligned 12-bit readings can be treated as 16-bit readings, which allows to increase the
- * resolution by filtering.
- *
- * Only a single DAQ instance is supported.
  */
 
 #include <zephyr/device.h>
@@ -35,6 +25,17 @@ extern "C" {
 
 /**
  * @defgroup daq_interface DAQ
+ *
+ * The DAQ samples all inputs defined as child nodes of the DAQ devicetree node with 1 kHz. Each
+ * reading is low-pass filtered and checked against an upper and a lower limit, which can trigger
+ * an alert callback.
+ *
+ * Raw readings are 16-bit values, even though the STM32 ADCs natively support 12-bit only.
+ * Left-aligned 12-bit readings can be treated as 16-bit readings, which allows to increase the
+ * resolution by filtering.
+ *
+ * Only a single DAQ instance is supported.
+ *
  * @{
  */
 
