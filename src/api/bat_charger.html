@@ -1,0 +1,1158 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battery Charger &mdash; Charge Controller  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.ico"/>
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Data Acquisition" href="daq.html" />
+    <link rel="prev" title="Troubleshoting" href="../dev/troubleshooting.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #005e83" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Charge Controller
+              <img src="../../_static/logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Overview</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview/features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/supported_hardware.html">Supported Hardware</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview/charger_concepts.html">Charger Concepts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../overview/charger_concepts.html#bus-and-port-structure">Bus and port structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview/charger_concepts.html#charger-state-machine">Charger state machine</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../overview/charger_concepts.html#standby">0. Standby</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../overview/charger_concepts.html#bulk-stage">1. Bulk stage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../overview/charger_concepts.html#topping-stage">2. Topping stage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../overview/charger_concepts.html#equalization-stage">3. Equalization stage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../overview/charger_concepts.html#float-stage">4. Float stage</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/workspace_setup.html">Workspace Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dev/building_flashing.html">Building and Flashing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dev/customization.html">Customization</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../dev/customization.html#hardware-specific-changes">Hardware-specific changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dev/customization.html#application-firmware-configuration">Application firmware configuration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../dev/customization.html#change-the-battery-type">Change the battery type</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dev/customization.html#configure-serial-for-thingset-protocol">Configure serial for ThingSet protocol</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../dev/customization.html#custom-functions-separate-c-files">Custom functions (separate C files)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../dev/unit_tests.html">Unit Tests</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../dev/unit_tests.html#hardware-tests">Hardware tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dev/unit_tests.html#firmware-builds">Firmware builds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dev/unit_tests.html#conformance-testing">Conformance testing</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../dev/troubleshooting.html">Troubleshoting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../dev/troubleshooting.html#errors-with-stm32l072-mcu-using-openocd">Errors with STM32L072 MCU using OpenOCD</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Battery Charger</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#c.BatType"><code class="docutils literal notranslate"><span class="pre">BatType</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#c.BatType.BAT_TYPE_CUSTOM"><code class="docutils literal notranslate"><span class="pre">BAT_TYPE_CUSTOM</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.BatType.BAT_TYPE_FLOODED"><code class="docutils literal notranslate"><span class="pre">BAT_TYPE_FLOODED</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.BatType.BAT_TYPE_GEL"><code class="docutils literal notranslate"><span class="pre">BAT_TYPE_GEL</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.BatType.BAT_TYPE_AGM"><code class="docutils literal notranslate"><span class="pre">BAT_TYPE_AGM</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.BatType.BAT_TYPE_LFP"><code class="docutils literal notranslate"><span class="pre">BAT_TYPE_LFP</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.BatType.BAT_TYPE_NMC"><code class="docutils literal notranslate"><span class="pre">BAT_TYPE_NMC</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.BatType.BAT_TYPE_NMC_HV"><code class="docutils literal notranslate"><span class="pre">BAT_TYPE_NMC_HV</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#c.ChargerState"><code class="docutils literal notranslate"><span class="pre">ChargerState</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#c.ChargerState.CHG_STATE_IDLE"><code class="docutils literal notranslate"><span class="pre">CHG_STATE_IDLE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.ChargerState.CHG_STATE_BULK"><code class="docutils literal notranslate"><span class="pre">CHG_STATE_BULK</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.ChargerState.CHG_STATE_TOPPING"><code class="docutils literal notranslate"><span class="pre">CHG_STATE_TOPPING</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.ChargerState.CHG_STATE_FLOAT"><code class="docutils literal notranslate"><span class="pre">CHG_STATE_FLOAT</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.ChargerState.CHG_STATE_EQUALIZATION"><code class="docutils literal notranslate"><span class="pre">CHG_STATE_EQUALIZATION</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.ChargerState.CHG_STATE_FOLLOWER"><code class="docutils literal notranslate"><span class="pre">CHG_STATE_FOLLOWER</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#c.charger_init"><code class="docutils literal notranslate"><span class="pre">charger_init()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.charger_detect_num_batteries"><code class="docutils literal notranslate"><span class="pre">charger_detect_num_batteries()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.charger_discharge_control"><code class="docutils literal notranslate"><span class="pre">charger_discharge_control()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.charger_charge_control"><code class="docutils literal notranslate"><span class="pre">charger_charge_control()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.charger_update_soc"><code class="docutils literal notranslate"><span class="pre">charger_update_soc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.charger_init_terminal"><code class="docutils literal notranslate"><span class="pre">charger_init_terminal()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.battery_conf_init"><code class="docutils literal notranslate"><span class="pre">battery_conf_init()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.battery_conf_check"><code class="docutils literal notranslate"><span class="pre">battery_conf_check()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.battery_conf_overwrite"><code class="docutils literal notranslate"><span class="pre">battery_conf_overwrite()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.battery_conf_changed"><code class="docutils literal notranslate"><span class="pre">battery_conf_changed()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#c.bat_conf"><code class="docutils literal notranslate"><span class="pre">bat_conf</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.nominal_capacity"><code class="docutils literal notranslate"><span class="pre">nominal_capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.recharge_voltage"><code class="docutils literal notranslate"><span class="pre">recharge_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.time_limit_recharge"><code class="docutils literal notranslate"><span class="pre">time_limit_recharge</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.absolute_max_voltage"><code class="docutils literal notranslate"><span class="pre">absolute_max_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.absolute_min_voltage"><code class="docutils literal notranslate"><span class="pre">absolute_min_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.charge_current_max"><code class="docutils literal notranslate"><span class="pre">charge_current_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.discharge_current_max"><code class="docutils literal notranslate"><span class="pre">discharge_current_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.topping_voltage"><code class="docutils literal notranslate"><span class="pre">topping_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.topping_cutoff_current"><code class="docutils literal notranslate"><span class="pre">topping_cutoff_current</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.topping_duration"><code class="docutils literal notranslate"><span class="pre">topping_duration</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.float_enabled"><code class="docutils literal notranslate"><span class="pre">float_enabled</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.float_voltage"><code class="docutils literal notranslate"><span class="pre">float_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.float_recharge_time"><code class="docutils literal notranslate"><span class="pre">float_recharge_time</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.equalization_enabled"><code class="docutils literal notranslate"><span class="pre">equalization_enabled</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.equalization_voltage"><code class="docutils literal notranslate"><span class="pre">equalization_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.equalization_duration"><code class="docutils literal notranslate"><span class="pre">equalization_duration</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.equalization_current_limit"><code class="docutils literal notranslate"><span class="pre">equalization_current_limit</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.equalization_trigger_days"><code class="docutils literal notranslate"><span class="pre">equalization_trigger_days</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.equalization_trigger_deep_cycles"><code class="docutils literal notranslate"><span class="pre">equalization_trigger_deep_cycles</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.load_disconnect_voltage"><code class="docutils literal notranslate"><span class="pre">load_disconnect_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.load_reconnect_voltage"><code class="docutils literal notranslate"><span class="pre">load_reconnect_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.internal_resistance"><code class="docutils literal notranslate"><span class="pre">internal_resistance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.wire_resistance"><code class="docutils literal notranslate"><span class="pre">wire_resistance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.ocv_full"><code class="docutils literal notranslate"><span class="pre">ocv_full</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.ocv_empty"><code class="docutils literal notranslate"><span class="pre">ocv_empty</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.charge_temp_max"><code class="docutils literal notranslate"><span class="pre">charge_temp_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.charge_temp_min"><code class="docutils literal notranslate"><span class="pre">charge_temp_min</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.discharge_temp_max"><code class="docutils literal notranslate"><span class="pre">discharge_temp_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.discharge_temp_min"><code class="docutils literal notranslate"><span class="pre">discharge_temp_min</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.bat_conf.temperature_compensation"><code class="docutils literal notranslate"><span class="pre">temperature_compensation</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#c.charger"><code class="docutils literal notranslate"><span class="pre">charger</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.port"><code class="docutils literal notranslate"><span class="pre">port</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.state"><code class="docutils literal notranslate"><span class="pre">state</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.bat_temperature"><code class="docutils literal notranslate"><span class="pre">bat_temperature</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.ext_temp_sensor"><code class="docutils literal notranslate"><span class="pre">ext_temp_sensor</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.usable_capacity"><code class="docutils literal notranslate"><span class="pre">usable_capacity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.discharged_Ah"><code class="docutils literal notranslate"><span class="pre">discharged_Ah</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.num_full_charges"><code class="docutils literal notranslate"><span class="pre">num_full_charges</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.num_deep_discharges"><code class="docutils literal notranslate"><span class="pre">num_deep_discharges</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.soc"><code class="docutils literal notranslate"><span class="pre">soc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.soh"><code class="docutils literal notranslate"><span class="pre">soh</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.time_state_changed"><code class="docutils literal notranslate"><span class="pre">time_state_changed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.time_target_voltage_reached"><code class="docutils literal notranslate"><span class="pre">time_target_voltage_reached</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.target_voltage_timer"><code class="docutils literal notranslate"><span class="pre">target_voltage_timer</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.time_last_equalization"><code class="docutils literal notranslate"><span class="pre">time_last_equalization</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.deep_dis_last_equalization"><code class="docutils literal notranslate"><span class="pre">deep_dis_last_equalization</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.full"><code class="docutils literal notranslate"><span class="pre">full</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.empty"><code class="docutils literal notranslate"><span class="pre">empty</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.time_last_ctrl_msg"><code class="docutils literal notranslate"><span class="pre">time_last_ctrl_msg</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.charger.target_current_control"><code class="docutils literal notranslate"><span class="pre">target_current_control</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="daq.html">Data Acquisition</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="daq.html#driver">Driver</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_alert_callback_t"><code class="docutils literal notranslate"><span class="pre">daq_alert_callback_t</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_sample_filter_t"><code class="docutils literal notranslate"><span class="pre">daq_sample_filter_t</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_sample_callback_t"><code class="docutils literal notranslate"><span class="pre">daq_sample_callback_t</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_alert_type"><code class="docutils literal notranslate"><span class="pre">daq_alert_type</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="daq.html#c.daq_alert_type.DAQ_ALERT_UPPER"><code class="docutils literal notranslate"><span class="pre">DAQ_ALERT_UPPER</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="daq.html#c.daq_alert_type.DAQ_ALERT_LOWER"><code class="docutils literal notranslate"><span class="pre">DAQ_ALERT_LOWER</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_get_raw"><code class="docutils literal notranslate"><span class="pre">daq_get_raw()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_get_vref_mv"><code class="docutils literal notranslate"><span class="pre">daq_get_vref_mv()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_get_pin_voltage"><code class="docutils literal notranslate"><span class="pre">daq_get_pin_voltage()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_get_value"><code class="docutils literal notranslate"><span class="pre">daq_get_value()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_get_internal_temp"><code class="docutils literal notranslate"><span class="pre">daq_get_internal_temp()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_calibrate_offset"><code class="docutils literal notranslate"><span class="pre">daq_calibrate_offset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_set_alert"><code class="docutils literal notranslate"><span class="pre">daq_set_alert()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_inhibit_alert"><code class="docutils literal notranslate"><span class="pre">daq_inhibit_alert()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_set_sample_filter"><code class="docutils literal notranslate"><span class="pre">daq_set_sample_filter()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_set_sample_callback"><code class="docutils literal notranslate"><span class="pre">daq_set_sample_callback()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="daq.html#application">Application</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.calibrate_current_sensors"><code class="docutils literal notranslate"><span class="pre">calibrate_current_sensors()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_update"><code class="docutils literal notranslate"><span class="pre">daq_update()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_setup"><code class="docutils literal notranslate"><span class="pre">daq_setup()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_set_lv_limits"><code class="docutils literal notranslate"><span class="pre">daq_set_lv_limits()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="daq.html#c.daq_set_hv_limit"><code class="docutils literal notranslate"><span class="pre">daq_set_hv_limit()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="data_objects.html">Data Objects</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="data_objects.html#c.data_objects_update_conf"><code class="docutils literal notranslate"><span class="pre">data_objects_update_conf()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="data_objects.html#c.data_objects_init"><code class="docutils literal notranslate"><span class="pre">data_objects_init()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="dcdc.html">DC/DC converter</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc_operation_mode"><code class="docutils literal notranslate"><span class="pre">dcdc_operation_mode</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_operation_mode.DCDC_MODE_OFF"><code class="docutils literal notranslate"><span class="pre">DCDC_MODE_OFF</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_operation_mode.DCDC_MODE_BUCK"><code class="docutils literal notranslate"><span class="pre">DCDC_MODE_BUCK</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_operation_mode.DCDC_MODE_BOOST"><code class="docutils literal notranslate"><span class="pre">DCDC_MODE_BOOST</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_operation_mode.DCDC_MODE_AUTO"><code class="docutils literal notranslate"><span class="pre">DCDC_MODE_AUTO</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc_control_state"><code class="docutils literal notranslate"><span class="pre">dcdc_control_state</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_control_state.DCDC_CONTROL_OFF"><code class="docutils literal notranslate"><span class="pre">DCDC_CONTROL_OFF</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_control_state.DCDC_CONTROL_MPPT"><code class="docutils literal notranslate"><span class="pre">DCDC_CONTROL_MPPT</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_control_state.DCDC_CONTROL_CC_LS"><code class="docutils literal notranslate"><span class="pre">DCDC_CONTROL_CC_LS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_control_state.DCDC_CONTROL_CV_LS"><code class="docutils literal notranslate"><span class="pre">DCDC_CONTROL_CV_LS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_control_state.DCDC_CONTROL_CC_HS"><code class="docutils literal notranslate"><span class="pre">DCDC_CONTROL_CC_HS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_control_state.DCDC_CONTROL_CV_HS"><code class="docutils literal notranslate"><span class="pre">DCDC_CONTROL_CV_HS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc_control_state.DCDC_CONTROL_DERATING"><code class="docutils literal notranslate"><span class="pre">DCDC_CONTROL_DERATING</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc_init"><code class="docutils literal notranslate"><span class="pre">dcdc_init()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc_check_start_conditions"><code class="docutils literal notranslate"><span class="pre">dcdc_check_start_conditions()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc_control"><code class="docutils literal notranslate"><span class="pre">dcdc_control()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc_test"><code class="docutils literal notranslate"><span class="pre">dcdc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc_stop"><code class="docutils literal notranslate"><span class="pre">dcdc_stop()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc_fuse_destruction"><code class="docutils literal notranslate"><span class="pre">dcdc_fuse_destruction()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc_low_level_controller"><code class="docutils literal notranslate"><span class="pre">dcdc_low_level_controller()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="dcdc.html#c.dcdc"><code class="docutils literal notranslate"><span class="pre">dcdc</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.half_bridge"><code class="docutils literal notranslate"><span class="pre">half_bridge</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.mode"><code class="docutils literal notranslate"><span class="pre">mode</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.enable"><code class="docutils literal notranslate"><span class="pre">enable</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.state"><code class="docutils literal notranslate"><span class="pre">state</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.hvb"><code class="docutils literal notranslate"><span class="pre">hvb</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.lvb"><code class="docutils literal notranslate"><span class="pre">lvb</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.inductor_current"><code class="docutils literal notranslate"><span class="pre">inductor_current</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.power"><code class="docutils literal notranslate"><span class="pre">power</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.temp_mosfets"><code class="docutils literal notranslate"><span class="pre">temp_mosfets</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.power_prev"><code class="docutils literal notranslate"><span class="pre">power_prev</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.pwm_direction"><code class="docutils literal notranslate"><span class="pre">pwm_direction</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.off_timestamp"><code class="docutils literal notranslate"><span class="pre">off_timestamp</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.power_good_timestamp"><code class="docutils literal notranslate"><span class="pre">power_good_timestamp</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.inductor_current_max"><code class="docutils literal notranslate"><span class="pre">inductor_current_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.hs_voltage_max"><code class="docutils literal notranslate"><span class="pre">hs_voltage_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.ls_voltage_max"><code class="docutils literal notranslate"><span class="pre">ls_voltage_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.ls_voltage_min"><code class="docutils literal notranslate"><span class="pre">ls_voltage_min</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.output_power_min"><code class="docutils literal notranslate"><span class="pre">output_power_min</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dcdc.html#c.dcdc.restart_interval"><code class="docutils literal notranslate"><span class="pre">restart_interval</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="device_status.html">Device Status</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="device_status.html#c.ErrorFlag"><code class="docutils literal notranslate"><span class="pre">ErrorFlag</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_BAT_UNDERVOLTAGE"><code class="docutils literal notranslate"><span class="pre">ERR_BAT_UNDERVOLTAGE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_BAT_OVERVOLTAGE"><code class="docutils literal notranslate"><span class="pre">ERR_BAT_OVERVOLTAGE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_BAT_DIS_OVERCURRENT"><code class="docutils literal notranslate"><span class="pre">ERR_BAT_DIS_OVERCURRENT</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_BAT_CHG_OVERCURRENT"><code class="docutils literal notranslate"><span class="pre">ERR_BAT_CHG_OVERCURRENT</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_BAT_DIS_UNDERTEMP"><code class="docutils literal notranslate"><span class="pre">ERR_BAT_DIS_UNDERTEMP</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_BAT_DIS_OVERTEMP"><code class="docutils literal notranslate"><span class="pre">ERR_BAT_DIS_OVERTEMP</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_BAT_CHG_UNDERTEMP"><code class="docutils literal notranslate"><span class="pre">ERR_BAT_CHG_UNDERTEMP</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_BAT_CHG_OVERTEMP"><code class="docutils literal notranslate"><span class="pre">ERR_BAT_CHG_OVERTEMP</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_INT_OVERTEMP"><code class="docutils literal notranslate"><span class="pre">ERR_INT_OVERTEMP</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_DCDC_HS_MOSFET_SHORT"><code class="docutils literal notranslate"><span class="pre">ERR_DCDC_HS_MOSFET_SHORT</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_DCDC_HS_OVERVOLTAGE"><code class="docutils literal notranslate"><span class="pre">ERR_DCDC_HS_OVERVOLTAGE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_PWM_SWITCH_OVERVOLTAGE"><code class="docutils literal notranslate"><span class="pre">ERR_PWM_SWITCH_OVERVOLTAGE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.ErrorFlag.ERR_ANY_ERROR"><code class="docutils literal notranslate"><span class="pre">ERR_ANY_ERROR</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="device_status.html#c.device_status_update_energy"><code class="docutils literal notranslate"><span class="pre">device_status_update_energy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="device_status.html#c.device_status_update_min_max_values"><code class="docutils literal notranslate"><span class="pre">device_status_update_min_max_values()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="device_status.html#c.device_status_set_error"><code class="docutils literal notranslate"><span class="pre">device_status_set_error()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="device_status.html#c.device_status_clear_error"><code class="docutils literal notranslate"><span class="pre">device_status_clear_error()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="device_status.html#c.device_status_has_error"><code class="docutils literal notranslate"><span class="pre">device_status_has_error()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="device_status.html#c.dev_stat"><code class="docutils literal notranslate"><span class="pre">dev_stat</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="device_status.html#c.device_status"><code class="docutils literal notranslate"><span class="pre">device_status</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.bat_chg_total_Wh"><code class="docutils literal notranslate"><span class="pre">bat_chg_total_Wh</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.bat_dis_total_Wh"><code class="docutils literal notranslate"><span class="pre">bat_dis_total_Wh</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.solar_in_total_Wh"><code class="docutils literal notranslate"><span class="pre">solar_in_total_Wh</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.load_out_total_Wh"><code class="docutils literal notranslate"><span class="pre">load_out_total_Wh</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.grid_import_total_Wh"><code class="docutils literal notranslate"><span class="pre">grid_import_total_Wh</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.grid_export_total_Wh"><code class="docutils literal notranslate"><span class="pre">grid_export_total_Wh</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.solar_power_max_day"><code class="docutils literal notranslate"><span class="pre">solar_power_max_day</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.load_power_max_day"><code class="docutils literal notranslate"><span class="pre">load_power_max_day</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.solar_power_max_total"><code class="docutils literal notranslate"><span class="pre">solar_power_max_total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.load_power_max_total"><code class="docutils literal notranslate"><span class="pre">load_power_max_total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.battery_voltage_max"><code class="docutils literal notranslate"><span class="pre">battery_voltage_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.solar_voltage_max"><code class="docutils literal notranslate"><span class="pre">solar_voltage_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.dcdc_current_max"><code class="docutils literal notranslate"><span class="pre">dcdc_current_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.load_current_max"><code class="docutils literal notranslate"><span class="pre">load_current_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.bat_temp_max"><code class="docutils literal notranslate"><span class="pre">bat_temp_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.int_temp_max"><code class="docutils literal notranslate"><span class="pre">int_temp_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.mosfet_temp_max"><code class="docutils literal notranslate"><span class="pre">mosfet_temp_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.day_counter"><code class="docutils literal notranslate"><span class="pre">day_counter</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.error_flags"><code class="docutils literal notranslate"><span class="pre">error_flags</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="device_status.html#c.device_status.internal_temp"><code class="docutils literal notranslate"><span class="pre">internal_temp</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="half_bridge.html">Half Bridge Driver</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_start"><code class="docutils literal notranslate"><span class="pre">half_bridge_start()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_stop"><code class="docutils literal notranslate"><span class="pre">half_bridge_stop()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_is_enabled"><code class="docutils literal notranslate"><span class="pre">half_bridge_is_enabled()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_set_compare"><code class="docutils literal notranslate"><span class="pre">half_bridge_set_compare()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_get_compare"><code class="docutils literal notranslate"><span class="pre">half_bridge_get_compare()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_get_period"><code class="docutils literal notranslate"><span class="pre">half_bridge_get_period()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_set_compare_limits"><code class="docutils literal notranslate"><span class="pre">half_bridge_set_compare_limits()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_force_low_side"><code class="docutils literal notranslate"><span class="pre">half_bridge_force_low_side()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_set_duty_cycle"><code class="docutils literal notranslate"><span class="pre">half_bridge_set_duty_cycle()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_get_duty_cycle"><code class="docutils literal notranslate"><span class="pre">half_bridge_get_duty_cycle()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="half_bridge.html#c.half_bridge_set_duty_limits"><code class="docutils literal notranslate"><span class="pre">half_bridge_set_duty_limits()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="load.html">Load Output</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="load.html#c.LoadState"><code class="docutils literal notranslate"><span class="pre">LoadState</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.LoadState.LOAD_STATE_OFF"><code class="docutils literal notranslate"><span class="pre">LOAD_STATE_OFF</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.LoadState.LOAD_STATE_ON"><code class="docutils literal notranslate"><span class="pre">LOAD_STATE_ON</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="load.html#c.LoadErrorFlag"><code class="docutils literal notranslate"><span class="pre">LoadErrorFlag</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.LoadErrorFlag.ERR_LOAD_SHEDDING"><code class="docutils literal notranslate"><span class="pre">ERR_LOAD_SHEDDING</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.LoadErrorFlag.ERR_LOAD_OVERVOLTAGE"><code class="docutils literal notranslate"><span class="pre">ERR_LOAD_OVERVOLTAGE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.LoadErrorFlag.ERR_LOAD_OVERCURRENT"><code class="docutils literal notranslate"><span class="pre">ERR_LOAD_OVERCURRENT</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.LoadErrorFlag.ERR_LOAD_SHORT_CIRCUIT"><code class="docutils literal notranslate"><span class="pre">ERR_LOAD_SHORT_CIRCUIT</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.LoadErrorFlag.ERR_LOAD_VOLTAGE_DIP"><code class="docutils literal notranslate"><span class="pre">ERR_LOAD_VOLTAGE_DIP</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.LoadErrorFlag.ERR_LOAD_BUS_SRC_CURRENT"><code class="docutils literal notranslate"><span class="pre">ERR_LOAD_BUS_SRC_CURRENT</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="load.html#c.load_init"><code class="docutils literal notranslate"><span class="pre">load_init()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="load.html#c.load_control"><code class="docutils literal notranslate"><span class="pre">load_control()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="load.html#c.load_stop"><code class="docutils literal notranslate"><span class="pre">load_stop()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="load.html#c.load_set_voltage_limits"><code class="docutils literal notranslate"><span class="pre">load_set_voltage_limits()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="load.html#c.load_output"><code class="docutils literal notranslate"><span class="pre">load_output</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.port"><code class="docutils literal notranslate"><span class="pre">port</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.power_switch"><code class="docutils literal notranslate"><span class="pre">power_switch</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.led"><code class="docutils literal notranslate"><span class="pre">led</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.state"><code class="docutils literal notranslate"><span class="pre">state</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.error_flags"><code class="docutils literal notranslate"><span class="pre">error_flags</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.info"><code class="docutils literal notranslate"><span class="pre">info</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.enable"><code class="docutils literal notranslate"><span class="pre">enable</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.oc_timestamp"><code class="docutils literal notranslate"><span class="pre">oc_timestamp</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.oc_recovery_delay"><code class="docutils literal notranslate"><span class="pre">oc_recovery_delay</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.disconnect_voltage"><code class="docutils literal notranslate"><span class="pre">disconnect_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.reconnect_voltage"><code class="docutils literal notranslate"><span class="pre">reconnect_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.lvd_timestamp"><code class="docutils literal notranslate"><span class="pre">lvd_timestamp</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.lvd_recovery_delay"><code class="docutils literal notranslate"><span class="pre">lvd_recovery_delay</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.junction_temperature"><code class="docutils literal notranslate"><span class="pre">junction_temperature</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.overvoltage"><code class="docutils literal notranslate"><span class="pre">overvoltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.ov_hysteresis"><code class="docutils literal notranslate"><span class="pre">ov_hysteresis</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.uv_debounce_counter"><code class="docutils literal notranslate"><span class="pre">uv_debounce_counter</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html#c.load_output.ov_debounce_counter"><code class="docutils literal notranslate"><span class="pre">ov_debounce_counter</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="power_port.html">DC Bus and Power Port</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.dc_bus_init"><code class="docutils literal notranslate"><span class="pre">dc_bus_init()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.dc_bus_src_control_voltage"><code class="docutils literal notranslate"><span class="pre">dc_bus_src_control_voltage()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.dc_bus_sink_control_voltage"><code class="docutils literal notranslate"><span class="pre">dc_bus_sink_control_voltage()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.dc_bus_series_voltage"><code class="docutils literal notranslate"><span class="pre">dc_bus_series_voltage()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.power_port_init"><code class="docutils literal notranslate"><span class="pre">power_port_init()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.power_port_init_solar"><code class="docutils literal notranslate"><span class="pre">power_port_init_solar()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.power_port_init_nanogrid"><code class="docutils literal notranslate"><span class="pre">power_port_init_nanogrid()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.power_port_energy_balance"><code class="docutils literal notranslate"><span class="pre">power_port_energy_balance()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.power_port_update_bus_current_margins"><code class="docutils literal notranslate"><span class="pre">power_port_update_bus_current_margins()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.dc_bus"><code class="docutils literal notranslate"><span class="pre">dc_bus</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.voltage"><code class="docutils literal notranslate"><span class="pre">voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.voltage_filtered"><code class="docutils literal notranslate"><span class="pre">voltage_filtered</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.series_multiplier"><code class="docutils literal notranslate"><span class="pre">series_multiplier</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.sink_voltage_intercept"><code class="docutils literal notranslate"><span class="pre">sink_voltage_intercept</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.src_voltage_intercept"><code class="docutils literal notranslate"><span class="pre">src_voltage_intercept</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.src_droop_res"><code class="docutils literal notranslate"><span class="pre">src_droop_res</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.sink_droop_res"><code class="docutils literal notranslate"><span class="pre">sink_droop_res</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.ref_current"><code class="docutils literal notranslate"><span class="pre">ref_current</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.sink_current_margin"><code class="docutils literal notranslate"><span class="pre">sink_current_margin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.dc_bus.src_current_margin"><code class="docutils literal notranslate"><span class="pre">src_current_margin</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="power_port.html#c.power_port"><code class="docutils literal notranslate"><span class="pre">power_port</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.power_port.bus"><code class="docutils literal notranslate"><span class="pre">bus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.power_port.current"><code class="docutils literal notranslate"><span class="pre">current</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.power_port.current_filtered"><code class="docutils literal notranslate"><span class="pre">current_filtered</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.power_port.power"><code class="docutils literal notranslate"><span class="pre">power</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.power_port.pos_current_limit"><code class="docutils literal notranslate"><span class="pre">pos_current_limit</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.power_port.neg_current_limit"><code class="docutils literal notranslate"><span class="pre">neg_current_limit</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.power_port.pos_energy_Wh"><code class="docutils literal notranslate"><span class="pre">pos_energy_Wh</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_port.html#c.power_port.neg_energy_Wh"><code class="docutils literal notranslate"><span class="pre">neg_energy_Wh</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="power_switch.html">Power Switch Driver</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_event"><code class="docutils literal notranslate"><span class="pre">power_switch_event</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="power_switch.html#c.power_switch_event.POWER_SWITCH_EVENT_FAULT"><code class="docutils literal notranslate"><span class="pre">POWER_SWITCH_EVENT_FAULT</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_switch.html#c.power_switch_event.POWER_SWITCH_EVENT_PWM_EDGE"><code class="docutils literal notranslate"><span class="pre">POWER_SWITCH_EVENT_PWM_EDGE</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_callback_t"><code class="docutils literal notranslate"><span class="pre">power_switch_callback_t</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_on"><code class="docutils literal notranslate"><span class="pre">power_switch_on()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_off"><code class="docutils literal notranslate"><span class="pre">power_switch_off()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_is_on"><code class="docutils literal notranslate"><span class="pre">power_switch_is_on()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_is_conducting"><code class="docutils literal notranslate"><span class="pre">power_switch_is_conducting()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_power_good"><code class="docutils literal notranslate"><span class="pre">power_switch_power_good()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_set_duty_cycle"><code class="docutils literal notranslate"><span class="pre">power_switch_set_duty_cycle()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_get_duty_cycle"><code class="docutils literal notranslate"><span class="pre">power_switch_get_duty_cycle()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="power_switch.html#c.power_switch_set_callback"><code class="docutils literal notranslate"><span class="pre">power_switch_set_callback()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="pwm_switch.html">PWM Switch</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="pwm_switch.html#c.pwm_switch_init"><code class="docutils literal notranslate"><span class="pre">pwm_switch_init()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pwm_switch.html#c.pwm_switch_control"><code class="docutils literal notranslate"><span class="pre">pwm_switch_control()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pwm_switch.html#c.pwm_switch_test"><code class="docutils literal notranslate"><span class="pre">pwm_switch_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pwm_switch.html#c.pwm_switch_stop"><code class="docutils literal notranslate"><span class="pre">pwm_switch_stop()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pwm_switch.html#c.pwm_switch_active"><code class="docutils literal notranslate"><span class="pre">pwm_switch_active()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pwm_switch.html#c.pwm_switch_signal_high"><code class="docutils literal notranslate"><span class="pre">pwm_switch_signal_high()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pwm_switch.html#c.pwm_switch_get_duty_cycle"><code class="docutils literal notranslate"><span class="pre">pwm_switch_get_duty_cycle()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="pwm_switch.html#c.pwm_switch"><code class="docutils literal notranslate"><span class="pre">pwm_switch</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pwm_switch.html#c.pwm_switch.port"><code class="docutils literal notranslate"><span class="pre">port</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm_switch.html#c.pwm_switch.power_switch"><code class="docutils literal notranslate"><span class="pre">power_switch</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm_switch.html#c.pwm_switch.ext_voltage"><code class="docutils literal notranslate"><span class="pre">ext_voltage</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm_switch.html#c.pwm_switch.enable"><code class="docutils literal notranslate"><span class="pre">enable</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm_switch.html#c.pwm_switch.offset_voltage_start"><code class="docutils literal notranslate"><span class="pre">offset_voltage_start</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm_switch.html#c.pwm_switch.restart_interval"><code class="docutils literal notranslate"><span class="pre">restart_interval</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm_switch.html#c.pwm_switch.off_timestamp"><code class="docutils literal notranslate"><span class="pre">off_timestamp</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm_switch.html#c.pwm_switch.power_good_timestamp"><code class="docutils literal notranslate"><span class="pre">power_good_timestamp</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="misc.html">Misc</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="misc.html#data-storage">Data Storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.html#hardware">Hardware</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.reset_device"><code class="docutils literal notranslate"><span class="pre">reset_device()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.task_wdt_callback"><code class="docutils literal notranslate"><span class="pre">task_wdt_callback()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="misc.html#helper">Helper</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.uptime"><code class="docutils literal notranslate"><span class="pre">uptime()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.flags_set"><code class="docutils literal notranslate"><span class="pre">flags_set()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.flags_clear"><code class="docutils literal notranslate"><span class="pre">flags_clear()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.flags_check"><code class="docutils literal notranslate"><span class="pre">flags_check()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="misc.html#leds">LEDs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.PhonyNameDueToError.DT_FOREACH_CHILD"><code class="docutils literal notranslate"><span class="pre">DT_FOREACH_CHILD</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.LedState"><code class="docutils literal notranslate"><span class="pre">LedState</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="misc.html#c.LedState.LED_STATE_OFF"><code class="docutils literal notranslate"><span class="pre">LED_STATE_OFF</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="misc.html#c.LedState.LED_STATE_ON"><code class="docutils literal notranslate"><span class="pre">LED_STATE_ON</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="misc.html#c.LedState.LED_STATE_BLINK"><code class="docutils literal notranslate"><span class="pre">LED_STATE_BLINK</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="misc.html#c.LedState.LED_STATE_FLICKER"><code class="docutils literal notranslate"><span class="pre">LED_STATE_FLICKER</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.PinState"><code class="docutils literal notranslate"><span class="pre">PinState</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="misc.html#c.PinState.PIN_LOW"><code class="docutils literal notranslate"><span class="pre">PIN_LOW</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="misc.html#c.PinState.PIN_HIGH"><code class="docutils literal notranslate"><span class="pre">PIN_HIGH</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="misc.html#c.PinState.PIN_FLOAT"><code class="docutils literal notranslate"><span class="pre">PIN_FLOAT</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_init"><code class="docutils literal notranslate"><span class="pre">leds_init()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_update_thread"><code class="docutils literal notranslate"><span class="pre">leds_update_thread()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_set_charging"><code class="docutils literal notranslate"><span class="pre">leds_set_charging()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_set"><code class="docutils literal notranslate"><span class="pre">leds_set()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_on"><code class="docutils literal notranslate"><span class="pre">leds_on()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_off"><code class="docutils literal notranslate"><span class="pre">leds_off()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_blink"><code class="docutils literal notranslate"><span class="pre">leds_blink()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_flicker"><code class="docutils literal notranslate"><span class="pre">leds_flicker()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_update_1s"><code class="docutils literal notranslate"><span class="pre">leds_update_1s()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_update_soc"><code class="docutils literal notranslate"><span class="pre">leds_update_soc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.leds_toggle_error"><code class="docutils literal notranslate"><span class="pre">leds_toggle_error()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="misc.html#setup">Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.setup"><code class="docutils literal notranslate"><span class="pre">setup()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.lv_bus"><code class="docutils literal notranslate"><span class="pre">lv_bus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.lv_terminal"><code class="docutils literal notranslate"><span class="pre">lv_terminal</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.hv_bus"><code class="docutils literal notranslate"><span class="pre">hv_bus</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.hv_terminal"><code class="docutils literal notranslate"><span class="pre">hv_terminal</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.dcdc"><code class="docutils literal notranslate"><span class="pre">dcdc</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.pwm_port"><code class="docutils literal notranslate"><span class="pre">pwm_port</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.pwm_switch"><code class="docutils literal notranslate"><span class="pre">pwm_switch</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.dev_stat"><code class="docutils literal notranslate"><span class="pre">dev_stat</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.charger"><code class="docutils literal notranslate"><span class="pre">charger</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.bat_conf"><code class="docutils literal notranslate"><span class="pre">bat_conf</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.bat_conf_user"><code class="docutils literal notranslate"><span class="pre">bat_conf_user</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.load_port"><code class="docutils literal notranslate"><span class="pre">load_port</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.load"><code class="docutils literal notranslate"><span class="pre">load</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.usb_port"><code class="docutils literal notranslate"><span class="pre">usb_port</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.usb_pwr"><code class="docutils literal notranslate"><span class="pre">usb_pwr</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="misc.html#c.timestamp"><code class="docutils literal notranslate"><span class="pre">timestamp</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #005e83" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Charge Controller</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Battery Charger</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/LibreSolar/charge-controller-firmware/blob/main/docs/src/api/bat_charger.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="battery-charger">
+<h1>Battery Charger<a class="headerlink" href="#battery-charger" title="Link to this heading"></a></h1>
+<p>Battery and charger configuration and functions. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-enums">Enums</p>
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.BatType">
+<span class="target" id="bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BatType</span></span></span><a class="headerlink" href="#c.BatType" title="Link to this definition"></a><br /></dt>
+<dd><p>Battery cell types </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.BatType.BAT_TYPE_CUSTOM">
+<span class="target" id="bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1aa037fc1e16a5c7834578e49740bb73e3"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BAT_TYPE_CUSTOM</span></span></span><a class="headerlink" href="#c.BatType.BAT_TYPE_CUSTOM" title="Link to this definition"></a><br /></dt>
+<dd><p>Custom battery type. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.BatType.BAT_TYPE_FLOODED">
+<span class="target" id="bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1aa5dcc2b6fc7a492f831d3f69e2d07547"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BAT_TYPE_FLOODED</span></span></span><a class="headerlink" href="#c.BatType.BAT_TYPE_FLOODED" title="Link to this definition"></a><br /></dt>
+<dd><p>Old flooded (wet) lead-acid batteries. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.BatType.BAT_TYPE_GEL">
+<span class="target" id="bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1ac5bdfe5e7c221845aaebeef0f9ca8587"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BAT_TYPE_GEL</span></span></span><a class="headerlink" href="#c.BatType.BAT_TYPE_GEL" title="Link to this definition"></a><br /></dt>
+<dd><p>VRLA gel batteries (maintainance-free). </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.BatType.BAT_TYPE_AGM">
+<span class="target" id="bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1a232968d1d678438ca2d0b124ef53b9d1"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BAT_TYPE_AGM</span></span></span><a class="headerlink" href="#c.BatType.BAT_TYPE_AGM" title="Link to this definition"></a><br /></dt>
+<dd><p>AGM batteries (maintainance-free). </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.BatType.BAT_TYPE_LFP">
+<span class="target" id="bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1a59ef023dfa7a40c9573ed509dee98764"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BAT_TYPE_LFP</span></span></span><a class="headerlink" href="#c.BatType.BAT_TYPE_LFP" title="Link to this definition"></a><br /></dt>
+<dd><p>LiFePO4 Li-ion batteries (3.3V nominal). </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.BatType.BAT_TYPE_NMC">
+<span class="target" id="bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1a48c5dd07956d5872ab0f64ca3f5e21be"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BAT_TYPE_NMC</span></span></span><a class="headerlink" href="#c.BatType.BAT_TYPE_NMC" title="Link to this definition"></a><br /></dt>
+<dd><p>NMC/Graphite Li-ion batteries (3.7V nominal). </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.BatType.BAT_TYPE_NMC_HV">
+<span class="target" id="bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1af31cd12c54b120aeef9e7084ca17938b"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BAT_TYPE_NMC_HV</span></span></span><a class="headerlink" href="#c.BatType.BAT_TYPE_NMC_HV" title="Link to this definition"></a><br /></dt>
+<dd><p>NMC/Graphite High Voltage Li-ion batteries (3.7V nominal, 4.35 max). </p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.ChargerState">
+<span class="target" id="bat__charger_8h_1af912b18af8de205312a5d27282e95cde"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ChargerState</span></span></span><a class="headerlink" href="#c.ChargerState" title="Link to this definition"></a><br /></dt>
+<dd><p>Possible charger states</p>
+<p>Further information:<ul class="simple">
+<li><p><a class="reference external" href="https://en.wikipedia.org/wiki/IUoU_battery_charging">https://en.wikipedia.org/wiki/IUoU_battery_charging</a></p></li>
+<li><p><a class="reference external" href="https://batteryuniversity.com/learn/article/charging_the_lead_acid_battery">https://batteryuniversity.com/learn/article/charging_the_lead_acid_battery</a></p></li>
+</ul>
+</p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.ChargerState.CHG_STATE_IDLE">
+<span class="target" id="bat__charger_8h_1af912b18af8de205312a5d27282e95cdea8c366c835b7b61c99f62e35daaf22ccb"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CHG_STATE_IDLE</span></span></span><a class="headerlink" href="#c.ChargerState.CHG_STATE_IDLE" title="Link to this definition"></a><br /></dt>
+<dd><p>Idle</p>
+<p>Initial state of the charge controller. If the solar voltage is high enough and the battery is not full, bulk charging mode is started. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.ChargerState.CHG_STATE_BULK">
+<span class="target" id="bat__charger_8h_1af912b18af8de205312a5d27282e95cdeaf2b452aac8ca8fead354ef63b4c41e64"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CHG_STATE_BULK</span></span></span><a class="headerlink" href="#c.ChargerState.CHG_STATE_BULK" title="Link to this definition"></a><br /></dt>
+<dd><p>Bulk / CC / MPPT charging</p>
+<p>The battery is charged with maximum possible current (MPPT algorithm is active) until the CV voltage limit is reached. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.ChargerState.CHG_STATE_TOPPING">
+<span class="target" id="bat__charger_8h_1af912b18af8de205312a5d27282e95cdea946d47ceea42e16daac32c702a57e6d4"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CHG_STATE_TOPPING</span></span></span><a class="headerlink" href="#c.ChargerState.CHG_STATE_TOPPING" title="Link to this definition"></a><br /></dt>
+<dd><p>Topping / CV / absorption charging</p>
+<p>Lead-acid batteries are charged for some time using a slightly higher charge voltage. After a current cutoff limit or a time limit is reached, the charger goes into float or equalization mode for lead-acid batteries or back into Standby for Li-ion batteries. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.ChargerState.CHG_STATE_FLOAT">
+<span class="target" id="bat__charger_8h_1af912b18af8de205312a5d27282e95cdeac94cb2d5a183d82b5bd162f822f6d459"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CHG_STATE_FLOAT</span></span></span><a class="headerlink" href="#c.ChargerState.CHG_STATE_FLOAT" title="Link to this definition"></a><br /></dt>
+<dd><p>Float / trickle charging</p>
+<p>This mode is kept forever for a lead-acid battery and keeps the battery at full state of charge. If too much power is drawn from the battery, the charger switches back into CC / bulk charging mode. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.ChargerState.CHG_STATE_EQUALIZATION">
+<span class="target" id="bat__charger_8h_1af912b18af8de205312a5d27282e95cdea728dcb69a9abdbd212584fe48ddefbb7"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CHG_STATE_EQUALIZATION</span></span></span><a class="headerlink" href="#c.ChargerState.CHG_STATE_EQUALIZATION" title="Link to this definition"></a><br /></dt>
+<dd><p>Equalization charging</p>
+<p>This mode is only used for lead-acid batteries after several deep-discharge cycles or a very long period of time with no equalization. Voltage is increased to 15V or above, so care must be taken for the other system components attached to the battery. (currently, no equalization charging is enabled in the software) </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.ChargerState.CHG_STATE_FOLLOWER">
+<span class="target" id="bat__charger_8h_1af912b18af8de205312a5d27282e95cdea2da337c60fa3723394a0095631ef2a77"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CHG_STATE_FOLLOWER</span></span></span><a class="headerlink" href="#c.ChargerState.CHG_STATE_FOLLOWER" title="Link to this definition"></a><br /></dt>
+<dd><p>Parallel operation of multiple converters</p>
+<p>This mode is enabled if the device receives commands from an external controller with higher priority on the CAN bus. The device goes in current control modes and tries to match the current of the other controller. </p>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.charger_init">
+<span class="target" id="bat__charger_8h_1a600da69a0e5750e0603ba251ae65a848"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charger_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.charger_init" title="charger"><span class="n"><span class="pre">charger</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">charger</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="power_port.html#c.power_port" title="power_port"><span class="n"><span class="pre">power_port</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.charger_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize charger struct</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>charger</strong> – Charger </p></li>
+<li><p><strong>port</strong> – Power port of the battery </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.charger_detect_num_batteries">
+<span class="target" id="bat__charger_8h_1a5143d9e0c24970b2ea8adbcf2f886b43"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charger_detect_num_batteries</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.charger_detect_num_batteries" title="charger"><span class="n"><span class="pre">charger</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">charger</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.bat_conf" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">bat</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.charger_detect_num_batteries" title="Link to this definition"></a><br /></dt>
+<dd><p>Detect if two batteries are connected in series (12V/24V auto-detection)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>charger</strong> – Charger </p></li>
+<li><p><strong>bat</strong> – Battery configuration </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.charger_discharge_control">
+<span class="target" id="bat__charger_8h_1ae8180eea9d380de9ee0f651899ed81a2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charger_discharge_control</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.charger_discharge_control" title="charger"><span class="n"><span class="pre">charger</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">charger</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.charger_discharge_control" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">bat_conf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.charger_discharge_control" title="Link to this definition"></a><br /></dt>
+<dd><p>Discharging control update (for load output), should be called once per second</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>charger</strong> – Charger </p></li>
+<li><p><strong>bat_conf</strong> – Battery configuration </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.charger_charge_control">
+<span class="target" id="bat__charger_8h_1ae509ef5ae6c716401014f5a6e494bf1a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charger_charge_control</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.charger_charge_control" title="charger"><span class="n"><span class="pre">charger</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">charger</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.charger_charge_control" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">bat_conf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.charger_charge_control" title="Link to this definition"></a><br /></dt>
+<dd><p>Charger state machine update, should be called once per second</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>charger</strong> – Charger </p></li>
+<li><p><strong>bat_conf</strong> – Battery configuration </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.charger_update_soc">
+<span class="target" id="bat__charger_8h_1abd846f3caf6cba999bd9d05792647ffe"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charger_update_soc</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.charger_update_soc" title="charger"><span class="n"><span class="pre">charger</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">charger</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.charger_update_soc" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">bat_conf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.charger_update_soc" title="Link to this definition"></a><br /></dt>
+<dd><p>SOC estimation</p>
+<p>Must be called exactly once per second, otherwise SOC calculation gets wrong.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>charger</strong> – Charger </p></li>
+<li><p><strong>bat_conf</strong> – Battery configuration </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.charger_init_terminal">
+<span class="target" id="bat__charger_8h_1af48fc1145133e72ad1a709808c14c348"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charger_init_terminal</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.charger_init_terminal" title="charger"><span class="n"><span class="pre">charger</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">charger</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.bat_conf" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">bat</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.charger_init_terminal" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize terminal and dc bus for battery connection</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>charger</strong> – Charger </p></li>
+<li><p><strong>bat</strong> – Configuration to be used for terminal setpoints </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.battery_conf_init">
+<span class="target" id="bat__charger_8h_1a7067325228623b18085026083fd61ef2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">battery_conf_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.bat_conf" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">bat</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">type</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">num_cells</span></span>, <span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="n"><span class="pre">nominal_capacity</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.battery_conf_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Basic initialization of battery configuration</p>
+<p>Configures battery based on settings defined in config.h and initializes bat_user with same values</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bat</strong> – Battery configuration that should be initialized </p></li>
+<li><p><strong>type</strong> – Battery type, one of enum <a class="reference internal" href="#bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1"><span class="std std-ref">BatType</span></a> (declared as int instead of enum <a class="reference internal" href="#bat__charger_8h_1aa11cdbd2b05183d3bc59f70fbce02ab1"><span class="std std-ref">BatType</span></a> because configuration via Kconfig symbol cannot handle enums) </p></li>
+<li><p><strong>num_cells</strong> – Number of cells (e.g. 6 for 12V lead-acid battery) </p></li>
+<li><p><strong>nominal_capacity</strong> – Nominal capacity (Ah) </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.battery_conf_check">
+<span class="target" id="bat__charger_8h_1a05b9bf1c8b862591b24af7433e1199c8"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">battery_conf_check</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.bat_conf" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">bat</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.battery_conf_check" title="Link to this definition"></a><br /></dt>
+<dd><p>Checks battery user settings for plausibility </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.battery_conf_overwrite">
+<span class="target" id="bat__charger_8h_1a3338211bd744f05628529efabec8e9fa"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">battery_conf_overwrite</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.bat_conf" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">source</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.bat_conf" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">destination</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.battery_conf_overwrite" title="charger"><span class="n"><span class="pre">charger</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">charger</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.battery_conf_overwrite" title="Link to this definition"></a><br /></dt>
+<dd><p>Overwrites battery settings (config should be checked first)</p>
+<p>Settings specified in bat_user will be copied to actual battery_t, if suggested updates are valid (includes plausibility check!)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>source</strong> – Source configuration </p></li>
+<li><p><strong>destination</strong> – Destination configuration </p></li>
+<li><p><strong>charger</strong> – Charger to be reset if the capacity changed (can be NULL) </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.battery_conf_changed">
+<span class="target" id="bat__charger_8h_1a9d2d9abceac598d216b28eb7eaad33c9"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">battery_conf_changed</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.bat_conf" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">a</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.bat_conf" title="bat_conf"><span class="n"><span class="pre">bat_conf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">b</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.battery_conf_changed" title="Link to this definition"></a><br /></dt>
+<dd><p>Checks if incoming configuration is different to current configuration</p>
+<p>Returns true if changed </p>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.bat_conf">
+<span class="target" id="structbat__conf"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bat_conf</span></span></span><a class="headerlink" href="#c.bat_conf" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;bat_charger.h&gt;</em></div>
+<p>Battery configuration data</p>
+<p>Data will be initialized in battery_init depending on configured cell type in config.h. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.nominal_capacity">
+<span class="target" id="structbat__conf_1a0cdc42c3cd9786c6abee51d5be7618dc"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">nominal_capacity</span></span></span><a class="headerlink" href="#c.bat_conf.nominal_capacity" title="Link to this definition"></a><br /></dt>
+<dd><p>Nominal battery capacity or sum of parallel cells capacity (Ah)</p>
+<p>The nominal capacity is used for SOC calculation and definition of current limits. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.recharge_voltage">
+<span class="target" id="structbat__conf_1abde45d0d667fa9a9f1c917950d45d1e2"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">recharge_voltage</span></span></span><a class="headerlink" href="#c.bat_conf.recharge_voltage" title="Link to this definition"></a><br /></dt>
+<dd><p>Recharge voltage (V)</p>
+<p>Start charging again if voltage of fully charged battery drops below this threshold.</p>
+<p>Remark: Setting the value too close to the max voltage will cause more charging stress on lithium based batteries. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.time_limit_recharge">
+<span class="target" id="structbat__conf_1a0c635ec67614bb5843b278667496d3cf"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">time_limit_recharge</span></span></span><a class="headerlink" href="#c.bat_conf.time_limit_recharge" title="Link to this definition"></a><br /></dt>
+<dd><p>Recharge time limit (sec)</p>
+<p>Start charging of previously fully charged battery earliest after this period of time. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.absolute_max_voltage">
+<span class="target" id="structbat__conf_1a08db9de03d8365afb06dea829be27982"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">absolute_max_voltage</span></span></span><a class="headerlink" href="#c.bat_conf.absolute_max_voltage" title="Link to this definition"></a><br /></dt>
+<dd><p>Absolute maximum voltage (V)</p>
+<p>Above this voltage the battery or loads might get damaged. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.absolute_min_voltage">
+<span class="target" id="structbat__conf_1a2ff90b4d09ad7ead1f618501394694e1"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">absolute_min_voltage</span></span></span><a class="headerlink" href="#c.bat_conf.absolute_min_voltage" title="Link to this definition"></a><br /></dt>
+<dd><p>Absolute minimum voltage (V)</p>
+<p>Below this voltage the battery is considered damaged. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.charge_current_max">
+<span class="target" id="structbat__conf_1a5c30f8f86b3056bd0b42d73903b6f0cc"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charge_current_max</span></span></span><a class="headerlink" href="#c.bat_conf.charge_current_max" title="Link to this definition"></a><br /></dt>
+<dd><p>Maximum charge current in <em>CC/bulk</em> phase (A)</p>
+<p>Limits the current if the PCB allows more than the battery. (positive value) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.discharge_current_max">
+<span class="target" id="structbat__conf_1aaf7bec2c2f6cd50bef5b032a7ec56fd1"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">discharge_current_max</span></span></span><a class="headerlink" href="#c.bat_conf.discharge_current_max" title="Link to this definition"></a><br /></dt>
+<dd><p>Maximum discharge current via load port (A)</p>
+<p>Limits the current if the PCB allows more than the battery. (positive value) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.topping_voltage">
+<span class="target" id="structbat__conf_1a67d3881830d416cef3740a753383e78e"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">topping_voltage</span></span></span><a class="headerlink" href="#c.bat_conf.topping_voltage" title="Link to this definition"></a><br /></dt>
+<dd><p>Maximum voltage in CV/absorption phase (V)</p>
+<p>Charger target voltage, switching from CC to CV at this voltage threshold. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.topping_cutoff_current">
+<span class="target" id="structbat__conf_1a76f2131626a2ca2735e10aeb8994a57c"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">topping_cutoff_current</span></span></span><a class="headerlink" href="#c.bat_conf.topping_cutoff_current" title="Link to this definition"></a><br /></dt>
+<dd><p>CV phase cut-off current limit (A)</p>
+<p>Constant voltage charging phase stopped if current is below this value. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.topping_duration">
+<span class="target" id="structbat__conf_1af40dc7716cf385721359e3fbdbad6c36"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">topping_duration</span></span></span><a class="headerlink" href="#c.bat_conf.topping_duration" title="Link to this definition"></a><br /></dt>
+<dd><p>CV phase cut-off time limit (s)</p>
+<p>After this time, CV charging is stopped independent of current. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.float_enabled">
+<span class="target" id="structbat__conf_1a0c3369b07ec3987cd9dcd0a6a2ff5362"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">float_enabled</span></span></span><a class="headerlink" href="#c.bat_conf.float_enabled" title="Link to this definition"></a><br /></dt>
+<dd><p>Enable float/trickle charging</p>
+<p>Caution: Do not enable float charging for lithium-ion batteries </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.float_voltage">
+<span class="target" id="structbat__conf_1a0732bd5d372c5ec094a8efc26f99ab00"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">float_voltage</span></span></span><a class="headerlink" href="#c.bat_conf.float_voltage" title="Link to this definition"></a><br /></dt>
+<dd><p>Float voltage (V)</p>
+<p>Charger target voltage for float charging of lead-acid batteries </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.float_recharge_time">
+<span class="target" id="structbat__conf_1abfb185dd74527cf6f9d6fb6e2e535216"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">float_recharge_time</span></span></span><a class="headerlink" href="#c.bat_conf.float_recharge_time" title="Link to this definition"></a><br /></dt>
+<dd><p>Float recharge time (s)</p>
+<p>If the float voltage is not reached anymore (e.g. because of lack of solar input power) for this period of time, the charger state machine goes back into CC/bulk charging mode. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.equalization_enabled">
+<span class="target" id="structbat__conf_1a97d99320bda938095d0845bdb56fcb58"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">equalization_enabled</span></span></span><a class="headerlink" href="#c.bat_conf.equalization_enabled" title="Link to this definition"></a><br /></dt>
+<dd><p>Enable equalization charging</p>
+<p>Caution: Do not enable float charging for lithium-ion batteries </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.equalization_voltage">
+<span class="target" id="structbat__conf_1a248fc3d882f7ea32c4c7805ac704b711"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">equalization_voltage</span></span></span><a class="headerlink" href="#c.bat_conf.equalization_voltage" title="Link to this definition"></a><br /></dt>
+<dd><p>Equalization voltage (V)</p>
+<p>Charger target voltage for equalization charging of lead-acid batteries </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.equalization_duration">
+<span class="target" id="structbat__conf_1a94a61fe4d76eaa43d23ba0a6c0867b40"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">equalization_duration</span></span></span><a class="headerlink" href="#c.bat_conf.equalization_duration" title="Link to this definition"></a><br /></dt>
+<dd><p>Equalization cut-off time limit (s)</p>
+<p>After this time, equalization charging is stopped. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.equalization_current_limit">
+<span class="target" id="structbat__conf_1a620487f6f93b2e8fcad868884c186650"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">equalization_current_limit</span></span></span><a class="headerlink" href="#c.bat_conf.equalization_current_limit" title="Link to this definition"></a><br /></dt>
+<dd><p>Equalization phase maximum current (A)</p>
+<p>The current of the charger is controlled to stay below this limit during equalization. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.equalization_trigger_days">
+<span class="target" id="structbat__conf_1ae06f47ef5d6b93de5c3668a2f6997e50"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">equalization_trigger_days</span></span></span><a class="headerlink" href="#c.bat_conf.equalization_trigger_days" title="Link to this definition"></a><br /></dt>
+<dd><p>Equalization trigger time interval (days)</p>
+<p>After passing specified amount of days, an equalization charge is triggered. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.equalization_trigger_deep_cycles">
+<span class="target" id="structbat__conf_1af17c69009961a5aa2309eb23a157ae6a"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">equalization_trigger_deep_cycles</span></span></span><a class="headerlink" href="#c.bat_conf.equalization_trigger_deep_cycles" title="Link to this definition"></a><br /></dt>
+<dd><p>Equalization trigger deep-discharge cycles</p>
+<p>After specified number of deep discharges, an equalization charge is triggered. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.load_disconnect_voltage">
+<span class="target" id="structbat__conf_1a0c0fbddeae29313eb3a3217e2a6ab5d7"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">load_disconnect_voltage</span></span></span><a class="headerlink" href="#c.bat_conf.load_disconnect_voltage" title="Link to this definition"></a><br /></dt>
+<dd><p>Load disconnect open circuit voltage (V)</p>
+<p>Load output is disabled if battery voltage is below this threshold.</p>
+<p>The voltage is current-compensated using the battery internal resistance: threshold = load_disconnect_voltage + battery_current * internal_resistance</p>
+<p>(Remark: battery_current negative during discharge, internal_resistance positive) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.load_reconnect_voltage">
+<span class="target" id="structbat__conf_1a6e44b6d0a0a271fb5c7cce96216ea929"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">load_reconnect_voltage</span></span></span><a class="headerlink" href="#c.bat_conf.load_reconnect_voltage" title="Link to this definition"></a><br /></dt>
+<dd><p>Load reconnect open circuit voltage (V)</p>
+<p>Re-enable the load only after charged beyond this value.</p>
+<p>The voltage is current-compensated using the battery internal resistance: threshold = load_reconnect_voltage + battery_current * internal_resistance</p>
+<p>(Remark: battery_current positive during charge, internal_resistance positive) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.internal_resistance">
+<span class="target" id="structbat__conf_1ae323136e76d7dfb26011ee1d4daab973"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">internal_resistance</span></span></span><a class="headerlink" href="#c.bat_conf.internal_resistance" title="Link to this definition"></a><br /></dt>
+<dd><p>Battery internal resistance (Ohm)</p>
+<p>Resistance value for current-compensation of load switch voltage thresholds.</p>
+<p>The value must have a positive sign. Only resistance values leading to less than 10% voltage drop at max. current are allowed. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.wire_resistance">
+<span class="target" id="structbat__conf_1a194ee03c5deaf38245c5874dca84b01b"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">wire_resistance</span></span></span><a class="headerlink" href="#c.bat_conf.wire_resistance" title="Link to this definition"></a><br /></dt>
+<dd><p>Resistance of wire between charge controller and battery (Ohm)</p>
+<p>Resistance value for current-compensation of charging voltages.</p>
+<p>The value must have a positive sign. Only resistance values leading to less than 3% voltage loss at max. current are allowed. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.ocv_full">
+<span class="target" id="structbat__conf_1a182fadcc5f4b5e96d4a8af2b4ba17b64"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ocv_full</span></span></span><a class="headerlink" href="#c.bat_conf.ocv_full" title="Link to this definition"></a><br /></dt>
+<dd><p>Open circuit voltage of full battery (V)</p>
+<p>Used for simple state of charge (SOC) algorithm. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.ocv_empty">
+<span class="target" id="structbat__conf_1aa2630e57b189779438b098b8fd64e4dc"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ocv_empty</span></span></span><a class="headerlink" href="#c.bat_conf.ocv_empty" title="Link to this definition"></a><br /></dt>
+<dd><p>Open circuit voltage of empty battery (V)</p>
+<p>Used for simple state of charge (SOC) algorithm. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.charge_temp_max">
+<span class="target" id="structbat__conf_1a0dce6f975a1c384420cb42278d3e019b"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charge_temp_max</span></span></span><a class="headerlink" href="#c.bat_conf.charge_temp_max" title="Link to this definition"></a><br /></dt>
+<dd><p>Maximum allowed charging temperature of the battery (°C) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.charge_temp_min">
+<span class="target" id="structbat__conf_1a1efea1327b4a75005623b1410ad1097f"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charge_temp_min</span></span></span><a class="headerlink" href="#c.bat_conf.charge_temp_min" title="Link to this definition"></a><br /></dt>
+<dd><p>Minimum allowed charging temperature of the battery (°C) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.discharge_temp_max">
+<span class="target" id="structbat__conf_1aaf8b758219441103590e245c88878471"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">discharge_temp_max</span></span></span><a class="headerlink" href="#c.bat_conf.discharge_temp_max" title="Link to this definition"></a><br /></dt>
+<dd><p>Maximum allowed discharging temperature of the battery (°C) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.discharge_temp_min">
+<span class="target" id="structbat__conf_1a3373af676931b85f86c40a3da2b55ab6"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">discharge_temp_min</span></span></span><a class="headerlink" href="#c.bat_conf.discharge_temp_min" title="Link to this definition"></a><br /></dt>
+<dd><p>Minimum allowed discharging temperature of the battery (°C) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.bat_conf.temperature_compensation">
+<span class="target" id="structbat__conf_1ad7783ac9d194ab73ed15da7397e7076d"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">temperature_compensation</span></span></span><a class="headerlink" href="#c.bat_conf.temperature_compensation" title="Link to this definition"></a><br /></dt>
+<dd><p>Voltage compensation based on battery temperature (mV/K/cell)</p>
+<p>Suggested value: -3 mV/K/cell </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.charger">
+<span class="target" id="structcharger"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">charger</span></span></span><a class="headerlink" href="#c.charger" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;bat_charger.h&gt;</em></div>
+<p>Charger configuration and battery state </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.port">
+<span class="target" id="structcharger_1ab5ad9cf3e7bfef52506c6d17453a03fb"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="power_port.html#c.power_port" title="power_port"><span class="n"><span class="pre">power_port</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">port</span></span></span><a class="headerlink" href="#c.charger.port" title="Link to this definition"></a><br /></dt>
+<dd><p>Power port of the battery </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.state">
+<span class="target" id="structcharger_1a6ac05c44f3e0f3c8a4e14e95f841ca9e"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">state</span></span></span><a class="headerlink" href="#c.charger.state" title="Link to this definition"></a><br /></dt>
+<dd><p>Current charger state (see enum <a class="reference internal" href="#bat__charger_8h_1af912b18af8de205312a5d27282e95cde"><span class="std std-ref">ChargerState</span></a>) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.bat_temperature">
+<span class="target" id="structcharger_1a0d8a75e7bb00d3d73a851d7993c80a68"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bat_temperature</span></span></span><a class="headerlink" href="#c.charger.bat_temperature" title="Link to this definition"></a><br /></dt>
+<dd><p>Battery temperature (°C) from ext. temperature sensor (if existing) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.ext_temp_sensor">
+<span class="target" id="structcharger_1a5964390712bb862a3e47d0242e5412d2"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ext_temp_sensor</span></span></span><a class="headerlink" href="#c.charger.ext_temp_sensor" title="Link to this definition"></a><br /></dt>
+<dd><p>Flag to indicate if external temperature sensor was detected </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.usable_capacity">
+<span class="target" id="structcharger_1a6b0b84a5fcd437150d513f8a2f8a8b02"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">usable_capacity</span></span></span><a class="headerlink" href="#c.charger.usable_capacity" title="Link to this definition"></a><br /></dt>
+<dd><p>Estimated usable capacity (Ah) based on coulomb counting </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.discharged_Ah">
+<span class="target" id="structcharger_1ab8a51b5adfb2d8a94a1d0d4738ad38bb"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">discharged_Ah</span></span></span><a class="headerlink" href="#c.charger.discharged_Ah" title="Link to this definition"></a><br /></dt>
+<dd><p>Coulomb counter for SOH calculation </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.num_full_charges">
+<span class="target" id="structcharger_1a48101aba636d5d07e8e883dfeccb118f"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_full_charges</span></span></span><a class="headerlink" href="#c.charger.num_full_charges" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of full charge cycles </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.num_deep_discharges">
+<span class="target" id="structcharger_1aedaca54c7dcafdefb1b78b332d4e311b"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">num_deep_discharges</span></span></span><a class="headerlink" href="#c.charger.num_deep_discharges" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of deep-discharge cycles </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.soc">
+<span class="target" id="structcharger_1a55dfbf3f11b15eeb33fdfa63bd7a1f23"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc</span></span></span><a class="headerlink" href="#c.charger.soc" title="Link to this definition"></a><br /></dt>
+<dd><p>State of Charge (%) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.soh">
+<span class="target" id="structcharger_1ab01f70c0d2400de911c3743be0905167"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soh</span></span></span><a class="headerlink" href="#c.charger.soh" title="Link to this definition"></a><br /></dt>
+<dd><p>State of Health (%) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.time_state_changed">
+<span class="target" id="structcharger_1aeac6f149c4195cf24567f80c3fc0a521"></span><span class="n"><span class="pre">time_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">time_state_changed</span></span></span><a class="headerlink" href="#c.charger.time_state_changed" title="Link to this definition"></a><br /></dt>
+<dd><p>Timestamp of last state change </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.time_target_voltage_reached">
+<span class="target" id="structcharger_1aaf2010057af6e67ae4cd4e9f3647ba3e"></span><span class="n"><span class="pre">time_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">time_target_voltage_reached</span></span></span><a class="headerlink" href="#c.charger.time_target_voltage_reached" title="Link to this definition"></a><br /></dt>
+<dd><p>Last time the CV limit was reached </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.target_voltage_timer">
+<span class="target" id="structcharger_1a3baa8df1b52be467c1dff17581e94d24"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">target_voltage_timer</span></span></span><a class="headerlink" href="#c.charger.target_voltage_timer" title="Link to this definition"></a><br /></dt>
+<dd><p>Counts the number of seconds during which the target voltage of current charging phase was reached. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.time_last_equalization">
+<span class="target" id="structcharger_1abf13925c997f2f7980ba6461855fe1d7"></span><span class="n"><span class="pre">time_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">time_last_equalization</span></span></span><a class="headerlink" href="#c.charger.time_last_equalization" title="Link to this definition"></a><br /></dt>
+<dd><p>Timestamp after finish of last equalization charge </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.deep_dis_last_equalization">
+<span class="target" id="structcharger_1af499c675660a13196bf465fbef73f60e"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">deep_dis_last_equalization</span></span></span><a class="headerlink" href="#c.charger.deep_dis_last_equalization" title="Link to this definition"></a><br /></dt>
+<dd><p>Deep discharge counter value after last equalization </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.full">
+<span class="target" id="structcharger_1a5697a5e86e251edc903dc0d0f31e5d63"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">full</span></span></span><a class="headerlink" href="#c.charger.full" title="Link to this definition"></a><br /></dt>
+<dd><p>Flag to indicate if battery was fully charged </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.empty">
+<span class="target" id="structcharger_1a2d433f933ee4cc11532991f37d1e7006"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">empty</span></span></span><a class="headerlink" href="#c.charger.empty" title="Link to this definition"></a><br /></dt>
+<dd><p>Flag to indicate if battery was completely discharged </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.time_last_ctrl_msg">
+<span class="target" id="structcharger_1a33303d0858be72bce14c6e06e62cf279"></span><span class="n"><span class="pre">time_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">time_last_ctrl_msg</span></span></span><a class="headerlink" href="#c.charger.time_last_ctrl_msg" title="Link to this definition"></a><br /></dt>
+<dd><p>Last time a control message from external device was received </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.charger.target_current_control">
+<span class="target" id="structcharger_1ab347280f0df6764a85d2d80af6e326fc"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">target_current_control</span></span></span><a class="headerlink" href="#c.charger.target_current_control" title="Link to this definition"></a><br /></dt>
+<dd><p>Target current of the converter if operating in follower mode (received from external converter with higher priority via CAN) </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../dev/troubleshooting.html" class="btn btn-neutral float-left" title="Troubleshoting" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="daq.html" class="btn btn-neutral float-right" title="Data Acquisition" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026 The Libre Solar Project.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
